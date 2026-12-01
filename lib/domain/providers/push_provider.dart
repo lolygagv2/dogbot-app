@@ -13,6 +13,7 @@ import 'auth_provider.dart';
 import 'foreground_push_provider.dart';
 import 'settings_provider.dart';
 import 'treat_schedule_provider.dart';
+import 'dog_identity_provider.dart';
 
 /// Route a tapped push wants opened. Set by [PushSync] (background tap or
 /// cold-start launch), consumed by the app shell once the router is on an
@@ -180,6 +181,11 @@ class PushSync {
   }
 
   void _refreshForPush(Map<String, dynamic> data) {
+    if (data['kind']?.toString() == kPushKindDogOverrideSet) {
+      // Dog Identity v1: the override fields live on the status endpoint —
+      // read it again so the banner shows without waiting for the 30 s tick.
+      _ref.invalidate(dogIdentityStatusProvider);
+    }
     if (data['kind']?.toString() == kPushKindTreatLimitRaised) {
       // Brief 2026-11-09 §5: an assistant raised the cap — re-read the
       // relay value so Settings shows the toggle/slider as they now are.

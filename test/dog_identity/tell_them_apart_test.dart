@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:wimz_app/core/services/push_routes.dart';
 import 'package:wimz_app/core/utils/reference_photo.dart';
 import 'package:wimz_app/domain/providers/dog_identity_provider.dart';
 import 'package:wimz_app/presentation/widgets/dog_identity/tell_them_apart_section.dart';
@@ -179,6 +180,24 @@ void main() {
     expect(find.text('Reference photos'), findsNothing);
     expect(find.text('Name call'), findsNothing);
     expect(api.calls, isEmpty);
+  });
+
+  test('reference tiles ask the relay for a smaller copy', () {
+    expect(
+        referenceThumbUrl('https://api.wimzai.com/api/photos/abc.jpg'),
+        'https://api.wimzai.com/api/photos/abc.jpg?edge=384');
+    expect(referenceThumbUrl(null), isNull);
+  });
+
+  test('a dog_override_set push opens Home, where the banner is', () {
+    expect(
+        pushRouteFor({
+          'type': 'alert',
+          'dog_id': bezik.id,
+          'kind': 'dog_override_set',
+          'actor': 'connector:abc',
+        }),
+        '/home');
   });
 
   test('name call slot is name_call_<dog_id>', () {

@@ -5,6 +5,9 @@
 /// - `treat_limit_raised` (brief 2026-11-09 §5): Claude / the voice agent
 ///   raised a cap → Settings → Daily treat limit, so the owner can put it
 ///   back.
+/// - `dog_override_set` (Dog Identity v1, relay brief 2026-12-01 §6): an
+///   assistant set a temporary dog override → Home, where the override
+///   banner (with Cancel) sits under the dog picker.
 /// Anything else lands on the Notifications tab; null when the payload
 /// isn't a relay push at all.
 String? pushRouteFor(Map<String, dynamic>? data) {
@@ -13,6 +16,8 @@ String? pushRouteFor(Map<String, dynamic>? data) {
   switch (kind) {
     case kPushKindTreatLimitRaised:
       return kSettingsTreatLimitRoute;
+    case kPushKindDogOverrideSet:
+      return kHomeRoute;
   }
   final type = data['type']?.toString();
   if (type == null || type.isEmpty) return null;
@@ -20,6 +25,8 @@ String? pushRouteFor(Map<String, dynamic>? data) {
 }
 
 const String kPushKindTreatLimitRaised = 'treat_limit_raised';
+const String kPushKindDogOverrideSet = 'dog_override_set';
+const String kHomeRoute = '/home';
 
 /// Settings screen with the Daily treat limit tile scrolled into view and
 /// highlighted (`focus` query param read by SettingsScreen).

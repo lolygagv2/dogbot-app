@@ -24,6 +24,17 @@ import '../../theme/app_theme.dart';
 const Duration kNameCallMin = Duration(milliseconds: 300); // NAME_CALL_MIN_S
 const Duration kNameCallMax = Duration(seconds: 3); // NAME_CALL_MAX_S
 
+/// A reference photo's URL for a grid tile: the relay's optional
+/// `?edge=<px>` returns a smaller copy (relay brief 2026-12-01 §1).
+String? referenceThumbUrl(String? raw, {int edge = 384}) {
+  final url = absolutizeAttachmentUrl(raw);
+  if (url == null) return null;
+  final uri = Uri.tryParse(url);
+  if (uri == null) return url;
+  return uri.replace(
+      queryParameters: {...uri.queryParameters, 'edge': '$edge'}).toString();
+}
+
 /// The custom-sound slot that holds a dog's name call (contract C9).
 String nameCallSlotId(String dogId) => 'name_call_$dogId';
 
@@ -315,7 +326,7 @@ class _ReferenceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final w = context.wimz;
-    final url = absolutizeAttachmentUrl(reference.url);
+    final url = referenceThumbUrl(reference.url);
     final compact = TextButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       minimumSize: const Size(0, 32),
@@ -537,6 +548,8 @@ class _NameCallRecorderState extends ConsumerState<NameCallRecorder> {
           slot: SoundSlot(id: slot, group: SoundGroup.cue),
           filePath: path,
           filename: '$slot.wav',
+          // Relay brief 2026-12-01 §3: ?kind=sound&label=Name%20call
+          label: 'Name call',
         );
     connTrace('name-call', 'save slot=$slot → ${err ?? 'ok'}');
     if (!mounted) return;
