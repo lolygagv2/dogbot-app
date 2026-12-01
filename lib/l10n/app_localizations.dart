@@ -3563,8 +3563,38 @@ abstract class AppLocalizations {
   /// No description provided for @editDogNoMarker.
   ///
   /// In en, this message translates to:
-  /// **'No marker assigned. Re-create this dog to assign one.'**
+  /// **'No marker assigned yet. Assign one so WIM-Z can tell this dog apart.'**
   String get editDogNoMarker;
+
+  /// No description provided for @editDogAssignMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign next free ID'**
+  String get editDogAssignMarker;
+
+  /// No description provided for @editDogMarkerInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker ID must be a number from 0 to 999.'**
+  String get editDogMarkerInvalid;
+
+  /// No description provided for @editDogMarkerTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker {id} is already used by {name}.'**
+  String editDogMarkerTaken(int id, String name);
+
+  /// No description provided for @editDogMarkerUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Save to keep this marker.'**
+  String get editDogMarkerUnsaved;
+
+  /// No description provided for @editDogMarkerClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the field to remove the marker.'**
+  String get editDogMarkerClearHint;
 
   /// No description provided for @editDogMarkerId.
   ///
@@ -8270,6 +8300,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If the diffuser is already on, WIM-Z leaves it on. WIM-Z only turns off a diffuser it turned on itself.'**
   String get smartPlugHelp;
+
+  /// No description provided for @overrideBannerLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'{dogName} until {time}'**
+  String overrideBannerLine1(String dogName, String time);
+
+  /// No description provided for @overrideBannerLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by {who}: {reason}'**
+  String overrideBannerLine2(String who, String reason);
+
+  /// No description provided for @overrideBannerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The robot is offline. This ends by itself at {time}.'**
+  String overrideBannerOffline(String time);
+
+  /// No description provided for @identitySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell them apart'**
+  String get identitySectionTitle;
+
+  /// No description provided for @identityMarksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What makes {dogName} different'**
+  String identityMarksLabel(String dogName);
+
+  /// No description provided for @identityMarksPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: gold ears, slimmer, smaller than our other dog'**
+  String get identityMarksPlaceholder;
+
+  /// No description provided for @identityMarksAssistantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from your AI'**
+  String get identityMarksAssistantLabel;
+
+  /// No description provided for @identityRefsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference photos'**
+  String get identityRefsLabel;
+
+  /// No description provided for @identityRefsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 6 clear photos of {dogName}.'**
+  String identityRefsHelper(String dogName);
+
+  /// No description provided for @identityTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get identityTakePhoto;
+
+  /// No description provided for @identityChooseLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get identityChooseLibrary;
+
+  /// No description provided for @identityFromAi.
+  ///
+  /// In en, this message translates to:
+  /// **'From your AI'**
+  String get identityFromAi;
+
+  /// No description provided for @identityConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get identityConfirm;
+
+  /// No description provided for @identityRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get identityRemove;
+
+  /// No description provided for @identityRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo?'**
+  String get identityRemoveConfirm;
+
+  /// No description provided for @identityKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get identityKeep;
+
+  /// No description provided for @identityRefLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{dogName} already has 6 photos. Remove one to add another.'**
+  String identityRefLimit(String dogName);
+
+  /// No description provided for @identityNameCallLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name call'**
+  String get identityNameCallLabel;
+
+  /// No description provided for @identityNameCallHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Record yourself calling {dogName}. WIM-Z plays your recording. It never imitates your voice.'**
+  String identityNameCallHelper(String dogName);
+
+  /// No description provided for @identityHoldToRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record'**
+  String get identityHoldToRecord;
+
+  /// No description provided for @identityHoldToRecordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record again'**
+  String get identityHoldToRecordAgain;
+
+  /// No description provided for @identityHoldLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a little longer.'**
+  String get identityHoldLonger;
+
+  /// No description provided for @identityPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get identityPlay;
+
+  /// No description provided for @identityRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get identityRecorded;
+
+  /// No description provided for @identityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Try again.'**
+  String get identityFailed;
+
+  /// No description provided for @identityMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to record.'**
+  String get identityMicDenied;
+
+  /// No description provided for @treatAteIt.
+  ///
+  /// In en, this message translates to:
+  /// **'{eater} ate it'**
+  String treatAteIt(String eater);
+
+  /// No description provided for @treatAteItOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{eater} ate it.'**
+  String treatAteItOnly(String eater);
+
+  /// No description provided for @treatMeantAteIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Meant for {intended}. {eater} ate it.'**
+  String treatMeantAteIt(String intended, String eater);
+
+  /// No description provided for @treatMeantUnknownDog.
+  ///
+  /// In en, this message translates to:
+  /// **'Meant for {intended}. A dog ate it, not sure which.'**
+  String treatMeantUnknownDog(String intended);
+
+  /// No description provided for @treatUnknownDog.
+  ///
+  /// In en, this message translates to:
+  /// **'A dog ate it, not sure which.'**
+  String get treatUnknownDog;
+
+  /// No description provided for @treatMeantNotEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Meant for {intended}. Not eaten.'**
+  String treatMeantNotEaten(String intended);
+
+  /// No description provided for @treatNotEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not eaten.'**
+  String get treatNotEaten;
+
+  /// No description provided for @treatLineFromAi.
+  ///
+  /// In en, this message translates to:
+  /// **'{line} (AI)'**
+  String treatLineFromAi(String line);
+
+  /// No description provided for @whoAteItTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who ate it?'**
+  String get whoAteItTitle;
+
+  /// No description provided for @whoAteItNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos for this treat.'**
+  String get whoAteItNoPhotos;
+
+  /// No description provided for @whoAteItCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'+{seconds} s'**
+  String whoAteItCaption(String seconds);
+
+  /// No description provided for @whoAteItAnotherDog.
+  ///
+  /// In en, this message translates to:
+  /// **'Another dog'**
+  String get whoAteItAnotherDog;
+
+  /// No description provided for @whoAteItNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get whoAteItNobody;
+
+  /// No description provided for @whoAteItCantTell.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t tell'**
+  String get whoAteItCantTell;
+
+  /// No description provided for @aiScopeIdentityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog identity'**
+  String get aiScopeIdentityLabel;
+
+  /// No description provided for @aiScopeIdentitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record which dog ate each treat, save reference photos, and keep notes on telling your dogs apart.'**
+  String get aiScopeIdentitySubtitle;
+
+  /// No description provided for @overrideBannerNoneActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No override was active.'**
+  String get overrideBannerNoneActive;
 }
 
 class _AppLocalizationsDelegate

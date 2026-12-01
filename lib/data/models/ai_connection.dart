@@ -36,6 +36,10 @@ enum AiProvider {
 /// Connector scopes the relay's consent screen offers. `read` is implicit.
 const kAiScopes = ['read', 'settings', 'missions', 'physical', 'photos', 'camera'];
 
+/// Dog Identity v1 (contract C10): off by default for every assistant; the
+/// owner turns it on per assistant on the Connected AI screen.
+const kAiIdentityScope = 'identity';
+
 /// One OAuth client holding an active token for this user
 /// (`GET …/ai/connectors` → assistants[]).
 class AiAssistant {

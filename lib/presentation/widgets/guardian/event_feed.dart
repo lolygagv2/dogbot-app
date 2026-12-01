@@ -37,13 +37,20 @@ class _EventFeedState extends ConsumerState<EventFeed> {
     final eventsState = ref.watch(guardianEventsProvider);
     final events = eventsState.sortedEvents;
 
-    if (events.isEmpty) {
-      return Column(
-        children: [
-          // Robot 137a5e8: live session summary (level-4 auto or manual pull)
-          const SgSummaryCard(),
-          Expanded(
-            child: Center(
+    // One scroll surface for the whole panel: the summary card scrolls away
+    // with the events instead of sitting pinned above them, so a tall card
+    // (stats + bark-type bar + timeline) can never crowd out or clip the
+    // activity list.
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        // Robot 137a5e8: live session summary (level-4 auto or manual pull)
+        const SliverToBoxAdapter(child: SgSummaryCard()),
+        if (events.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -70,52 +77,47 @@ class _EventFeedState extends ConsumerState<EventFeed> {
                 ],
               ),
             ),
+          )
+        else ...[
+          // Header with event count and clear button
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    context.l10n.eventFeedRecentEvents(events.length),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: context.wimz.ink,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      ref.read(guardianEventsProvider.notifier).clearEvents();
+                    },
+                    icon: const Icon(Icons.clear_all, size: 16),
+                    label: Text(context.l10n.eventFeedClear),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.wimz.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Event list
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            sliver: SliverList.builder(
+              itemCount: events.length,
+              itemBuilder: (context, index) {
+                return EventCard(event: events[index]);
+              },
+            ),
           ),
         ],
-      );
-    }
-
-    return Column(
-      children: [
-        // Robot 137a5e8: live session summary (level-4 auto or manual pull)
-        const SgSummaryCard(),
-        // Header with event count and clear button
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                context.l10n.eventFeedRecentEvents(events.length),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: context.wimz.ink,
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              TextButton.icon(
-                onPressed: () {
-                  ref.read(guardianEventsProvider.notifier).clearEvents();
-                },
-                icon: const Icon(Icons.clear_all, size: 16),
-                label: Text(context.l10n.eventFeedClear),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.wimz.inkMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Event list
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: events.length,
-            itemBuilder: (context, index) {
-              return EventCard(event: events[index]);
-            },
-          ),
-        ),
       ],
     );
   }

@@ -1,7 +1,7 @@
 name: wimz_app
 description: WIM-Z Robotic Dog Trainer - Mobile Control App
 publish_to: 'none'
-version: 1.0.0+195
+version: 1.0.0+196
  
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -82,6 +82,7 @@ dependencies:
   gal: ^2.3.0
   share_plus: ^10.1.4
   image_picker: ^1.0.7
+  image: ^4.3.0                   # JPEG re-encode of dog reference photos (already used by pdf)
 
   # ============ Utilities ============
   logger: ^2.0.2+1

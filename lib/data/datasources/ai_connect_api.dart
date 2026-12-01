@@ -90,6 +90,27 @@ class AiConnectApi {
     }
   }
 
+  /// PUT …/ai/connectors/{client_id}/scopes {"scopes": [full list]} → the
+  /// updated assistant entry (relay 2026-12-01). Takes effect on the
+  /// assistant's next call. Null on failure.
+  Future<AiAssistant?> setScopes(String token, String dogId, String clientId,
+      List<String> scopes) async {
+    try {
+      final r = await _dio.put(
+        ApiEndpoints.aiConnectorScopes(dogId, clientId),
+        data: {'scopes': scopes},
+        options: _auth(token),
+      );
+      final d = r.data;
+      if (d is! Map) return null;
+      return AiAssistant.fromJson(d.cast<String, dynamic>());
+    } on DioException catch (e) {
+      connTrace('ai-scopes-error',
+          'status=${e.response?.statusCode} ${relayErrorMessage(e)}');
+      return null;
+    }
+  }
+
   /// POST …/ai/revoke_all → {revoked:n}. The relay's "kill switch": every
   /// assistant loses its tokens and must re-authorize. Null on failure.
   Future<int?> revokeAll(String token, String dogId) async {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/websocket_client.dart';
@@ -39,7 +40,11 @@ class AiConnectNotifier extends StateNotifier<AiConnectionsState> {
     );
   }
 
-  String? get _token => _ref.read(authProvider).token;
+  /// Test seam: stands in for the signed-in user's token.
+  @visibleForTesting
+  String? debugToken;
+
+  String? get _token => debugToken ?? _ref.read(authProvider).token;
   String? get _dogId => _ref.read(selectedDogProvider)?.id;
 
   /// client_name for a connector client_id, when the list is loaded.
@@ -110,6 +115,50 @@ class AiConnectNotifier extends StateNotifier<AiConnectionsState> {
       connTrace('ai-connect', 'revoked $clientId');
     }
     return ok;
+  }
+
+  /// Dog Identity v1 (APP5): turn one scope on or off for ONE assistant.
+  /// Sends that assistant's full scope list; the others are not touched.
+  /// The row follows the relay's answer; a failure restores it.
+  Future<bool> setScope(String clientId, String scope, bool on) async {
+    final token = _token;
+    final dogId = state.dogId ?? _dogId;
+    if (token == null || dogId == null) return false;
+    final before = state.assistants;
+    final target = before.where((a) => a.id == clientId).firstOrNull;
+    if (target == null) return false;
+    final scopes = [
+      for (final s in target.scopes)
+        if (s != scope) s,
+      if (on) scope,
+    ];
+    AiAssistant withScopes(AiAssistant a, List<String> s) => AiAssistant(
+          id: a.id,
+          name: a.name,
+          provider: a.provider,
+          scopes: s,
+          connectedAt: a.connectedAt,
+          lastUsedAt: a.lastUsedAt,
+          activeTokens: a.activeTokens,
+        );
+    state = state.copyWith(assistants: [
+      for (final a in before) a.id == clientId ? withScopes(a, scopes) : a,
+    ], clearError: true);
+    final updated = await _ref
+        .read(aiConnectApiProvider)
+        .setScopes(token, dogId, clientId, scopes);
+    if (!mounted) return updated != null;
+    if (updated == null) {
+      state = state.copyWith(assistants: before, error: _l.identityFailed);
+      return false;
+    }
+    connTrace('ai-connect', 'scopes $clientId → ${updated.scopes.join(',')}');
+    state = state.copyWith(assistants: [
+      for (final a in state.assistants)
+        // Keep the row's identity; take the relay's scope list.
+        a.id == clientId ? withScopes(a, updated.scopes) : a,
+    ]);
+    return true;
   }
 
   /// Relay kill switch: revoke every assistant's tokens at once. Returns the

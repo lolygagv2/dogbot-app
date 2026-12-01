@@ -5,10 +5,12 @@ import 'package:intl/intl.dart';
 import '../../../data/models/notification_event.dart';
 import '../../../domain/providers/analytics_provider.dart';
 import '../../../domain/providers/auth_provider.dart';
+import '../../../domain/providers/dog_identity_provider.dart';
 import '../../../domain/providers/dog_profiles_provider.dart';
 import '../../../domain/providers/notifications_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/dog_identity/who_ate_it_sheet.dart';
 import '../../widgets/notifications/attachment_thumb.dart';
 import '../../widgets/notifications/draft_action_row.dart';
 import 'activity_dashboard.dart';
@@ -267,6 +269,16 @@ class _EventsTab extends ConsumerWidget {
                 event: event,
                 onTap: () {
                   ref.read(notificationsProvider.notifier).markAsRead(event.id);
+                  // Dog Identity v1 (APP4): a treat row opens "Who ate it?".
+                  // With the flag off the tap does only what it did before.
+                  if (event.type == NotificationEventType.treatDispensed &&
+                      ref.read(dogIdentityEnabledProvider)) {
+                    showWhoAteItSheet(
+                      context,
+                      eventId: feedEventKey(event),
+                      current: treatReviewOf(event),
+                    );
+                  }
                 },
               ),
             )),
@@ -347,6 +359,23 @@ class _NotificationTile extends ConsumerWidget {
     final w = context.wimz;
     final icon = _getIcon(event.type);
     final color = _getColor(context, event.type);
+    // Dog Identity v1 (APP4): review line + camera icon on treat rows,
+    // only while the relay reports dog_identity_enabled.
+    final review = event.type == NotificationEventType.treatDispensed &&
+            ref.watch(dogIdentityEnabledProvider)
+        ? treatReviewOf(event)
+        : null;
+    final reviewLine = review == null
+        ? null
+        : treatReviewLine(context.l10n, review, (id) {
+            final name = ref.watch(dogProfileProvider(id))?.name;
+            if (name != null) return name;
+            // The row's own dog name, when it is the dog being asked about.
+            final own = event.metadata?['dog_name']?.toString();
+            return id == event.dogId && own != null && own.isNotEmpty
+                ? own
+                : null;
+          });
 
     return Material(
       color: event.isRead ? Colors.transparent : w.surfaceRaised,
@@ -387,6 +416,11 @@ class _NotificationTile extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        if (review != null && review.photoCount >= 1) ...[
+                          Icon(Icons.photo_camera_outlined,
+                              size: 14, color: w.inkMuted),
+                          const SizedBox(width: 6),
+                        ],
                         Text(
                           _formatTime(context, event.timestamp),
                           style: TextStyle(
@@ -404,6 +438,13 @@ class _NotificationTile extends ConsumerWidget {
                           color: w.inkMuted,
                           fontSize: 13,
                         ),
+                      ),
+                    ],
+                    if (reviewLine != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        reviewLine,
+                        style: TextStyle(color: w.ink, fontSize: 13),
                       ),
                     ],
                     // Mission approval: Approve / Decline inline

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/models/ai_connection.dart';
 import '../../../domain/providers/ai_connect_provider.dart';
+import '../../../domain/providers/dog_identity_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
@@ -174,6 +175,15 @@ class _ConnectedAiScreenState extends ConsumerState<ConnectedAiScreen> {
                             itemBuilder: (_, i) => _AssistantRow(
                               assistant: state.assistants[i],
                               onRevoke: () => _confirmRevoke(state.assistants[i]),
+                              // Dog Identity v1 (APP5): only while the
+                              // relay reports dog_identity_enabled.
+                              onIdentityScope:
+                                  ref.watch(dogIdentityEnabledProvider)
+                                      ? (on) => ref
+                                          .read(aiConnectProvider.notifier)
+                                          .setScope(state.assistants[i].id,
+                                              kAiIdentityScope, on)
+                                      : null,
                             ),
                           ),
                   ),
@@ -336,13 +346,45 @@ class _DisconnectAllTile extends StatelessWidget {
 class _AssistantRow extends StatelessWidget {
   final AiAssistant assistant;
   final VoidCallback onRevoke;
-  const _AssistantRow({required this.assistant, required this.onRevoke});
+
+  /// Null = the Dog identity toggle is not shown.
+  final ValueChanged<bool>? onIdentityScope;
+  const _AssistantRow({
+    required this.assistant,
+    required this.onRevoke,
+    this.onIdentityScope,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final lastUsed = assistant.lastUsedAt;
+    final row = _buildRow(context, l, locale, lastUsed);
+    if (onIdentityScope == null) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        row,
+        SwitchListTile(
+          dense: true,
+          contentPadding: const EdgeInsets.only(left: 4),
+          value: assistant.scopes.contains(kAiIdentityScope),
+          onChanged: onIdentityScope,
+          title: Text(l.aiScopeIdentityLabel,
+              style: TextStyle(
+                  fontWeight: FontWeight.w600, color: context.wimz.ink)),
+          subtitle: Text(
+            l.aiScopeIdentitySubtitle,
+            style: TextStyle(fontSize: 11, color: context.wimz.inkMuted),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRow(BuildContext context, AppLocalizations l, String locale,
+      DateTime? lastUsed) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

@@ -1,3 +1,4 @@
+import 'dog_identity.dart';
 import 'notification_event.dart';
 
 /// What the Events tab needs from one relay event record
@@ -24,6 +25,10 @@ class EventMedia {
   /// Settle after barking: seconds it took (absent on quiet check-ins).
   final int? settleS;
 
+  /// Treat events only (Dog Identity v1, C5): the 7 review fields. Null
+  /// when the record carries none of them.
+  final TreatReview? review;
+
   const EventMedia({
     required this.eventId,
     required this.type,
@@ -33,13 +38,15 @@ class EventMedia {
     this.quietMin,
     this.settleS,
     this.dogId,
+    this.review,
   });
 
   bool get hasMedia => imageUrl != null || clipUrl != null;
   bool get isQuietCheck => type == 'settle' && kind == 'quiet_check';
 
   /// Worth caching: something the mirror row does not already say.
-  bool get isUseful => hasMedia || isQuietCheck || (settleS ?? 0) > 0;
+  bool get isUseful =>
+      hasMedia || isQuietCheck || (settleS ?? 0) > 0 || review != null;
 
   /// Authenticated still endpoint for this record (relay brief 2026-11-19 §3).
   String? photoUrlFor(String? rowDogId) =>
@@ -58,9 +65,11 @@ class EventMedia {
     final q = data['quiet_min'];
     final st = data['settle_s'];
     final dog = e['dog_id']?.toString();
+    final type = e['type']?.toString() ?? '';
     return EventMedia(
       eventId: id,
-      type: e['type']?.toString() ?? '',
+      type: type,
+      review: type.startsWith('treat') ? TreatReview.fromEvent(e) : null,
       imageUrl: attachmentImageUrl(e),
       clipUrl: attachmentClipUrl(e),
       kind: data['kind']?.toString(),

@@ -21,6 +21,7 @@ import '../../widgets/status/connection_badge.dart';
 import '../../widgets/status/treat_counter_indicator.dart';
 import '../../widgets/controls/ask_wimz.dart';
 import '../../widgets/controls/quick_actions.dart';
+import '../../widgets/dog_identity/override_banner.dart';
 import '../../widgets/guardian/event_feed.dart';
 import '../../widgets/mission/mission_progress_overlay.dart';
 import '../../theme/app_theme.dart';
@@ -92,6 +93,10 @@ class HomeScreen extends ConsumerWidget {
 
           return Column(
             children: [
+              // Dog Identity v1: an assistant's temporary dog override,
+              // directly below the dog picker. Draws nothing unless the
+              // relay reports dog_identity_enabled and a live override.
+              const DogOverrideBanner(),
               // Video stream — fills available space
               Expanded(
                 flex: isLandscape ? 4 : 5,

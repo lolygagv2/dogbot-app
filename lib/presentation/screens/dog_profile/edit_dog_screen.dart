@@ -9,16 +9,20 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../data/models/dog_identity.dart';
 import '../../../data/models/dog_profile.dart';
+import '../../../domain/providers/dog_identity_provider.dart';
 import '../../../domain/providers/dog_profiles_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/aruco_marker_view.dart';
+import '../../widgets/dog_identity/tell_them_apart_section.dart';
 
 /// Unified Edit Dog screen — replaces the bottom-sheet of one-off
 /// rename/change-photo/change-breed dialogs. Single form, single Save.
 /// Also exposes a Re-Print Marker action so users aren't forced to recreate
-/// a dog just to reprint its ArUco tag (Build 104).
+/// a dog just to reprint its ArUco tag (Build 104), and lets a marker be
+/// assigned, changed or removed on an existing dog (saved with the form).
 class EditDogScreen extends ConsumerStatefulWidget {
   final String dogId;
 
@@ -31,6 +35,10 @@ class EditDogScreen extends ConsumerStatefulWidget {
 class _EditDogScreenState extends ConsumerState<EditDogScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _breedController;
+  late final TextEditingController _arucoController;
+
+  /// Dog Identity v1: "What makes {dog} different" (marks_owner).
+  late final TextEditingController _marksController;
   DogColor _color = DogColor.mixed;
   int _treatsPerReward = 1;
   bool _isSaving = false;
@@ -41,11 +49,14 @@ class _EditDogScreenState extends ConsumerState<EditDogScreen> {
     super.initState();
     _nameController = TextEditingController();
     _breedController = TextEditingController();
+    _arucoController = TextEditingController();
+    _marksController = TextEditingController();
   }
 
   void _hydrateFrom(DogProfile profile) {
     _nameController.text = profile.name;
     _breedController.text = profile.breed ?? '';
+    _arucoController.text = profile.arucoMarkerId?.toString() ?? '';
     _color = profile.color;
     _treatsPerReward = profile.treatsPerReward.clamp(1, 5);
     _initialised = true;
@@ -55,6 +66,8 @@ class _EditDogScreenState extends ConsumerState<EditDogScreen> {
   void dispose() {
     _nameController.dispose();
     _breedController.dispose();
+    _arucoController.dispose();
+    _marksController.dispose();
     super.dispose();
   }
 
@@ -139,7 +152,29 @@ class _EditDogScreenState extends ConsumerState<EditDogScreen> {
               onChanged: (n) => setState(() => _treatsPerReward = n),
             ),
             const SizedBox(height: 24),
-            _MarkerSection(profile: profile),
+            _MarkerSection(
+              profile: profile,
+              controller: _arucoController,
+              onChanged: () => setState(() {}),
+              onAssignNext: () {
+                final id = ref
+                    .read(dogProfilesProvider.notifier)
+                    .nextFreeArucoId();
+                setState(() => _arucoController.text = id.toString());
+              },
+            ),
+            // Dog Identity v1 (APP3): only while the relay reports
+            // dog_identity_enabled. Off = this screen is exactly as before.
+            if (ref.watch(dogIdentityEnabledProvider)) ...[
+              const SizedBox(height: 24),
+              TellThemApartSection(
+                dogId: profile.id,
+                dogName: _nameController.text.trim().isEmpty
+                    ? profile.name
+                    : _nameController.text.trim(),
+                marksController: _marksController,
+              ),
+            ],
             const SizedBox(height: 24),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -166,6 +201,32 @@ class _EditDogScreenState extends ConsumerState<EditDogScreen> {
       return;
     }
 
+    // Marker: empty = none; otherwise 0–999 and not another dog's.
+    final markerText = _arucoController.text.trim();
+    final int? markerId = markerText.isEmpty ? null : int.tryParse(markerText);
+    if (markerText.isNotEmpty &&
+        (markerId == null || markerId < 0 || markerId > 999)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.editDogMarkerInvalid)),
+      );
+      return;
+    }
+    if (markerId != null) {
+      final owner = ref
+          .read(dogProfilesProvider)
+          .where((p) => p.id != profile.id && p.arucoMarkerId == markerId)
+          .firstOrNull;
+      if (owner != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                Text(context.l10n.editDogMarkerTaken(markerId, owner.name)),
+          ),
+        );
+        return;
+      }
+    }
+
     setState(() => _isSaving = true);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -179,8 +240,26 @@ class _EditDogScreenState extends ConsumerState<EditDogScreen> {
               breed: newBreed.isEmpty ? null : newBreed,
               color: _color,
               treatsPerReward: _treatsPerReward.clamp(1, 5),
+              arucoMarkerId: markerId,
             ),
           );
+      // Dog Identity v1 (C15 row 2): the notes save with the same Save.
+      // Only when the section is on screen, loaded, and the text changed.
+      if (ref.read(dogIdentityEnabledProvider)) {
+        final loaded =
+            ref.read(dogIdentityProvider(profile.id)).identity?.marksOwner;
+        final marks = _marksController.text;
+        if (loaded != null && marks != loaded) {
+          try {
+            await ref
+                .read(dogIdentityProvider(profile.id).notifier)
+                .saveMarks(marks);
+          } on IdentityRefusal {
+            messenger.showSnackBar(SnackBar(content: Text(l.identityFailed)));
+            return;
+          }
+        }
+      }
       messenger.showSnackBar(SnackBar(content: Text(l.editDogSaved)));
       if (mounted) router.pop();
     } catch (e) {
@@ -463,11 +542,23 @@ class _TreatsPerRewardStepper extends StatelessWidget {
 
 class _MarkerSection extends StatelessWidget {
   final DogProfile profile;
-  const _MarkerSection({required this.profile});
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+  final VoidCallback onAssignNext;
+  const _MarkerSection({
+    required this.profile,
+    required this.controller,
+    required this.onChanged,
+    required this.onAssignNext,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final markerId = profile.arucoMarkerId;
+    final text = controller.text.trim();
+    final parsed = int.tryParse(text);
+    final int? markerId =
+        (parsed != null && parsed >= 0 && parsed <= 999) ? parsed : null;
+    final unsaved = text != (profile.arucoMarkerId?.toString() ?? '');
     final w = context.wimz;
     final cs = Theme.of(context).colorScheme;
     return Container(
@@ -478,7 +569,7 @@ class _MarkerSection extends StatelessWidget {
         border: Border.all(color: w.line),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             context.l10n.editDogArucoMarker,
@@ -490,14 +581,38 @@ class _MarkerSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            markerId == null
+            text.isEmpty
                 ? context.l10n.editDogNoMarker
-                : context.l10n.editDogMarkerId(markerId),
+                : markerId == null
+                    ? context.l10n.editDogMarkerInvalid
+                    : context.l10n.editDogMarkerId(markerId),
             style: TextStyle(
               color: w.inkMuted,
               fontSize: 12,
             ),
           ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: context.l10n.addDogArucoIdLabel,
+              hintText: context.l10n.addDogArucoIdHint,
+              helperText:
+                  text.isEmpty ? null : context.l10n.editDogMarkerClearHint,
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.qr_code_2),
+            ),
+            onChanged: (_) => onChanged(), // refresh marker preview
+          ),
+          if (text.isEmpty) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onAssignNext,
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.editDogAssignMarker),
+            ),
+          ],
           if (markerId != null) ...[
             const SizedBox(height: 12),
             Center(child: ArucoMarkerView(markerId: markerId, size: 160)),
@@ -506,6 +621,21 @@ class _MarkerSection extends StatelessWidget {
               onPressed: () => _printMarker(context, markerId, profile.name),
               icon: const Icon(Icons.print),
               label: Text(context.l10n.arucoPrintMarker),
+            ),
+          ],
+          if (unsaved) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.info_outline, size: 14, color: w.inkMuted),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    context.l10n.editDogMarkerUnsaved,
+                    style: TextStyle(color: w.inkMuted, fontSize: 12),
+                  ),
+                ),
+              ],
             ),
           ],
         ],

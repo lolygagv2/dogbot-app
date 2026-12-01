@@ -65,6 +65,14 @@ class _DriveScreenState extends ConsumerState<DriveScreen> {
         ref.read(modeStateProvider.notifier).storePortraitMode();
         _ensureManualMode();
       } else {
+        // Entered from a running portrait mode (coach via the coach
+        // screen's Drive button, or SG): remember it — state only, nothing
+        // is sent — so that if the user switches to manual here, leaving
+        // restores that mode instead of a stale earlier one.
+        if (modeState.currentMode != RobotMode.manual &&
+            modeState.pendingMode == null) {
+          ref.read(modeStateProvider.notifier).storePortraitMode();
+        }
         print('DriveScreen: Robot in ${modeState.currentMode.value} '
             '(pending=${modeState.pendingMode?.value}) — not touching mode');
       }

@@ -1992,7 +1992,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editDogNoMarker =>
-      'No marker assigned. Re-create this dog to assign one.';
+      'No marker assigned yet. Assign one so WIM-Z can tell this dog apart.';
+
+  @override
+  String get editDogAssignMarker => 'Assign next free ID';
+
+  @override
+  String get editDogMarkerInvalid =>
+      'Marker ID must be a number from 0 to 999.';
+
+  @override
+  String editDogMarkerTaken(int id, String name) {
+    return 'Marker $id is already used by $name.';
+  }
+
+  @override
+  String get editDogMarkerUnsaved => 'Tap Save to keep this marker.';
+
+  @override
+  String get editDogMarkerClearHint => 'Clear the field to remove the marker.';
 
   @override
   String editDogMarkerId(int id) {
@@ -4720,4 +4738,163 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smartPlugHelp =>
       'If the diffuser is already on, WIM-Z leaves it on. WIM-Z only turns off a diffuser it turned on itself.';
+
+  @override
+  String overrideBannerLine1(String dogName, String time) {
+    return '$dogName until $time';
+  }
+
+  @override
+  String overrideBannerLine2(String who, String reason) {
+    return 'Set by $who: $reason';
+  }
+
+  @override
+  String overrideBannerOffline(String time) {
+    return 'The robot is offline. This ends by itself at $time.';
+  }
+
+  @override
+  String get identitySectionTitle => 'Tell them apart';
+
+  @override
+  String identityMarksLabel(String dogName) {
+    return 'What makes $dogName different';
+  }
+
+  @override
+  String get identityMarksPlaceholder =>
+      'Example: gold ears, slimmer, smaller than our other dog';
+
+  @override
+  String get identityMarksAssistantLabel => 'Notes from your AI';
+
+  @override
+  String get identityRefsLabel => 'Reference photos';
+
+  @override
+  String identityRefsHelper(String dogName) {
+    return 'Add up to 6 clear photos of $dogName.';
+  }
+
+  @override
+  String get identityTakePhoto => 'Take photo';
+
+  @override
+  String get identityChooseLibrary => 'Choose from library';
+
+  @override
+  String get identityFromAi => 'From your AI';
+
+  @override
+  String get identityConfirm => 'Confirm';
+
+  @override
+  String get identityRemove => 'Remove';
+
+  @override
+  String get identityRemoveConfirm => 'Remove this photo?';
+
+  @override
+  String get identityKeep => 'Keep';
+
+  @override
+  String identityRefLimit(String dogName) {
+    return '$dogName already has 6 photos. Remove one to add another.';
+  }
+
+  @override
+  String get identityNameCallLabel => 'Name call';
+
+  @override
+  String identityNameCallHelper(String dogName) {
+    return 'Record yourself calling $dogName. WIM-Z plays your recording. It never imitates your voice.';
+  }
+
+  @override
+  String get identityHoldToRecord => 'Hold to record';
+
+  @override
+  String get identityHoldToRecordAgain => 'Hold to record again';
+
+  @override
+  String get identityHoldLonger => 'Hold a little longer.';
+
+  @override
+  String get identityPlay => 'Play';
+
+  @override
+  String get identityRecorded => 'Recorded';
+
+  @override
+  String get identityFailed => 'That did not work. Try again.';
+
+  @override
+  String get identityMicDenied => 'Allow microphone access to record.';
+
+  @override
+  String treatAteIt(String eater) {
+    return '$eater ate it';
+  }
+
+  @override
+  String treatAteItOnly(String eater) {
+    return '$eater ate it.';
+  }
+
+  @override
+  String treatMeantAteIt(String intended, String eater) {
+    return 'Meant for $intended. $eater ate it.';
+  }
+
+  @override
+  String treatMeantUnknownDog(String intended) {
+    return 'Meant for $intended. A dog ate it, not sure which.';
+  }
+
+  @override
+  String get treatUnknownDog => 'A dog ate it, not sure which.';
+
+  @override
+  String treatMeantNotEaten(String intended) {
+    return 'Meant for $intended. Not eaten.';
+  }
+
+  @override
+  String get treatNotEaten => 'Not eaten.';
+
+  @override
+  String treatLineFromAi(String line) {
+    return '$line (AI)';
+  }
+
+  @override
+  String get whoAteItTitle => 'Who ate it?';
+
+  @override
+  String get whoAteItNoPhotos => 'No photos for this treat.';
+
+  @override
+  String whoAteItCaption(String seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get whoAteItAnotherDog => 'Another dog';
+
+  @override
+  String get whoAteItNobody => 'Nobody';
+
+  @override
+  String get whoAteItCantTell => 'Can\'t tell';
+
+  @override
+  String get aiScopeIdentityLabel => 'Dog identity';
+
+  @override
+  String get aiScopeIdentitySubtitle =>
+      'Record which dog ate each treat, save reference photos, and keep notes on telling your dogs apart.';
+
+  @override
+  String get overrideBannerNoneActive => 'No override was active.';
 }

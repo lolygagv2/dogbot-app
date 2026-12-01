@@ -10,6 +10,7 @@ import '../../core/services/local_connection_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../data/datasources/robot_api.dart';
 import '../../data/models/ai_connection.dart';
+import '../../data/models/dog_identity.dart';
 import '../../data/models/event_media.dart';
 import '../../data/models/notification_event.dart';
 import '../../l10n/l10n.dart';
@@ -87,6 +88,13 @@ NotificationEvent withEventMedia(
           : {...?n.metadata, kFeedPhotoUrlKey: photo},
     );
   }
+  if (m.review != null) {
+    // Dog Identity v1: the record's 7 review fields ride on the row (the
+    // record is the newer truth, so it wins over what the row had).
+    out = out.copyWith(
+      metadata: {...?out.metadata, kFeedTreatReviewKey: m.review!.toJson()},
+    );
+  }
   if (m.isQuietCheck) {
     // A quiet check-in is not a settle after barking. Never "0 min".
     out = out.copyWith(
@@ -103,6 +111,20 @@ NotificationEvent withEventMedia(
 
 /// Feed row metadata key: absolute URL of the event's authenticated still.
 const kFeedPhotoUrlKey = 'photo_url';
+
+/// Feed row metadata key: the treat event's 7 Dog Identity review fields
+/// (contract C5), as [TreatReview.toJson].
+const kFeedTreatReviewKey = 'treat_review';
+
+/// The review fields of a treat row: those joined on from its event record,
+/// else any the row's own payload carries. Null when it has none.
+TreatReview? treatReviewOf(NotificationEvent n) {
+  final meta = n.metadata;
+  if (meta == null) return null;
+  final joined = meta[kFeedTreatReviewKey];
+  if (joined is Map) return TreatReview.tryParse(joined);
+  return TreatReview.fromEvent(meta);
+}
 
 class NotificationsNotifier extends StateNotifier<List<NotificationEvent>> {
   final Ref _ref;
@@ -661,6 +683,33 @@ class NotificationsNotifier extends StateNotifier<List<NotificationEvent>> {
         );
       }
     }
+  }
+
+  /// Dog Identity v1 (C15 row 7): the relay's answer to an owner's
+  /// "Who ate it?" is the treat event with its 7 fields — put them on the
+  /// row for [eventKey] ([feedEventKey]) and keep them for later joins.
+  void applyTreatReview(String eventKey, TreatReview review) {
+    final cached = _eventMedia[eventKey];
+    _eventMedia[eventKey] = EventMedia(
+      eventId: eventKey,
+      type: cached?.type ?? 'treat',
+      imageUrl: cached?.imageUrl,
+      clipUrl: cached?.clipUrl,
+      kind: cached?.kind,
+      quietMin: cached?.quietMin,
+      settleS: cached?.settleS,
+      dogId: cached?.dogId,
+      review: review,
+    );
+    state = [
+      for (final n in state)
+        feedEventKey(n) == eventKey
+            ? n.copyWith(metadata: {
+                ...?n.metadata,
+                kFeedTreatReviewKey: review.toJson(),
+              })
+            : n,
+    ];
   }
 
   /// Mark a notification as read

@@ -158,6 +158,40 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    // Take the wheel without leaving coach: the drive screen
+                    // leaves a coaching robot's mode alone (Build 146) and
+                    // shows the joystick + trick buttons together, so this
+                    // sends no mode command — it only opens the controls.
+                    // Back from there returns here, still coaching.
+                    TextButton.icon(
+                      onPressed: isConnected
+                          ? () => context.push('/drive')
+                          : null,
+                      style: TextButton.styleFrom(
+                        foregroundColor: w.onVideo,
+                        disabledForegroundColor:
+                            w.onVideo.withValues(alpha: 0.4),
+                        backgroundColor: w.onVideo.withValues(alpha: 0.12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: BorderSide(color: w.lineOnVideo),
+                        ),
+                      ),
+                      icon: const Icon(Icons.gamepad, size: 16),
+                      label: Text(
+                        context.l10n.driveLabel,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

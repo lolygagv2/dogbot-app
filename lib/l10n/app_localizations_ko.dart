@@ -1927,7 +1927,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editDogArucoMarker => 'ArUco 마커';
 
   @override
-  String get editDogNoMarker => '지정된 마커가 없습니다. 마커를 지정하려면 반려견을 다시 등록하세요.';
+  String get editDogNoMarker =>
+      '아직 지정된 마커가 없습니다. WIM-Z가 이 반려견을 구분할 수 있도록 마커를 지정하세요.';
+
+  @override
+  String get editDogAssignMarker => '다음 빈 ID 지정';
+
+  @override
+  String get editDogMarkerInvalid => '마커 ID는 0에서 999 사이의 숫자여야 합니다.';
+
+  @override
+  String editDogMarkerTaken(int id, String name) {
+    return '마커 $id은(는) 이미 $name에게 사용 중입니다.';
+  }
+
+  @override
+  String get editDogMarkerUnsaved => '저장을 눌러야 이 마커가 유지됩니다.';
+
+  @override
+  String get editDogMarkerClearHint => '마커를 제거하려면 입력란을 비우세요.';
 
   @override
   String editDogMarkerId(int id) {
@@ -4566,4 +4584,162 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get smartPlugHelp =>
       '디퓨저가 이미 켜져 있으면 WIM-Z는 그대로 둡니다. WIM-Z는 직접 켠 디퓨저만 끕니다.';
+
+  @override
+  String overrideBannerLine1(String dogName, String time) {
+    return '$time까지 $dogName';
+  }
+
+  @override
+  String overrideBannerLine2(String who, String reason) {
+    return '$who 설정: $reason';
+  }
+
+  @override
+  String overrideBannerOffline(String time) {
+    return '로봇이 오프라인입니다. $time에 자동으로 끝납니다.';
+  }
+
+  @override
+  String get identitySectionTitle => '반려견 구분하기';
+
+  @override
+  String identityMarksLabel(String dogName) {
+    return '$dogName만의 특징';
+  }
+
+  @override
+  String get identityMarksPlaceholder => '예: 금빛 귀, 더 날씬함, 다른 반려견보다 작음';
+
+  @override
+  String get identityMarksAssistantLabel => 'AI가 남긴 메모';
+
+  @override
+  String get identityRefsLabel => '참고 사진';
+
+  @override
+  String identityRefsHelper(String dogName) {
+    return '$dogName의 선명한 사진을 최대 6장까지 추가하세요.';
+  }
+
+  @override
+  String get identityTakePhoto => '사진 촬영';
+
+  @override
+  String get identityChooseLibrary => '보관함에서 선택';
+
+  @override
+  String get identityFromAi => 'AI가 추가함';
+
+  @override
+  String get identityConfirm => '확인';
+
+  @override
+  String get identityRemove => '삭제';
+
+  @override
+  String get identityRemoveConfirm => '이 사진을 삭제할까요?';
+
+  @override
+  String get identityKeep => '유지';
+
+  @override
+  String identityRefLimit(String dogName) {
+    return '$dogName의 사진이 이미 6장입니다. 추가하려면 한 장을 삭제하세요.';
+  }
+
+  @override
+  String get identityNameCallLabel => '이름 부르기';
+
+  @override
+  String identityNameCallHelper(String dogName) {
+    return '$dogName의 이름을 부르는 목소리를 녹음하세요. WIM-Z는 녹음을 그대로 재생합니다. 목소리를 흉내 내지 않습니다.';
+  }
+
+  @override
+  String get identityHoldToRecord => '길게 눌러 녹음';
+
+  @override
+  String get identityHoldToRecordAgain => '길게 눌러 다시 녹음';
+
+  @override
+  String get identityHoldLonger => '조금 더 길게 누르세요.';
+
+  @override
+  String get identityPlay => '재생';
+
+  @override
+  String get identityRecorded => '녹음됨';
+
+  @override
+  String get identityFailed => '실패했습니다. 다시 시도하세요.';
+
+  @override
+  String get identityMicDenied => '녹음하려면 마이크 접근을 허용하세요.';
+
+  @override
+  String treatAteIt(String eater) {
+    return '$eater이(가) 먹음';
+  }
+
+  @override
+  String treatAteItOnly(String eater) {
+    return '$eater이(가) 먹었습니다.';
+  }
+
+  @override
+  String treatMeantAteIt(String intended, String eater) {
+    return '$intended에게 준 간식. $eater이(가) 먹었습니다.';
+  }
+
+  @override
+  String treatMeantUnknownDog(String intended) {
+    return '$intended에게 준 간식. 어느 반려견이 먹었는지 확실하지 않습니다.';
+  }
+
+  @override
+  String get treatUnknownDog => '어느 반려견이 먹었는지 확실하지 않습니다.';
+
+  @override
+  String treatMeantNotEaten(String intended) {
+    return '$intended에게 준 간식. 먹지 않았습니다.';
+  }
+
+  @override
+  String get treatNotEaten => '먹지 않았습니다.';
+
+  @override
+  String treatLineFromAi(String line) {
+    return '$line (AI)';
+  }
+
+  @override
+  String get whoAteItTitle => '누가 먹었나요?';
+
+  @override
+  String get whoAteItNoPhotos => '이 간식의 사진이 없습니다.';
+
+  @override
+  String whoAteItCaption(String seconds) {
+    return '+$seconds초';
+  }
+
+  @override
+  String get whoAteItAnotherDog => '다른 반려견';
+
+  @override
+  String get whoAteItNobody => '아무도 안 먹음';
+
+  @override
+  String get whoAteItCantTell => '알 수 없음';
+
+  @override
+  String get aiScopeIdentityLabel => '반려견 식별';
+
+  @override
+  String get aiScopeIdentitySubtitle =>
+      '어느 반려견이 간식을 먹었는지 기록하고, 참고 사진을 저장하고, 반려견을 구분하는 메모를 남깁니다.';
+
+  @override
+  String get overrideBannerNoneActive => '적용 중인 임시 지정이 없었습니다.';
 }

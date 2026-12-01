@@ -127,6 +127,10 @@ class ApiEndpoints {
   static String aiConnectors(String dogId) => '/api/dogs/$dogId/ai/connectors';
   static String aiConnectorRevoke(String dogId, String clientId) =>
       '/api/dogs/$dogId/ai/connectors/$clientId/revoke';
+  /// PUT {"scopes": [...full list...]} → the updated assistant entry (same
+  /// shape as one item of the connectors list). Relay 2026-12-01.
+  static String aiConnectorScopes(String dogId, String clientId) =>
+      '/api/dogs/$dogId/ai/connectors/$clientId/scopes';
   static String aiRevokeAll(String dogId) => '/api/dogs/$dogId/ai/revoke_all';
   static String aiAudit(String dogId) => '/api/dogs/$dogId/ai/audit';
 
@@ -181,6 +185,25 @@ class ApiEndpoints {
 
   static String eventPhoto(String dogId, String eventId) =>
       '/api/dogs/$dogId/events/$eventId/photo';
+
+  // ── Dog Identity v1 (shared contract 1.0, C15 rows 1-8) ──────────────
+  // No version prefix: everything sits under `/api`, same JWT sign-in as
+  // GET /api/dogs/{dog_id}/events (confirmed by the relay 2026-12-01).
+  // The flag and the override fields are on [dogStatus].
+  static String dogIdentity(String dogId) => '/api/dogs/$dogId/identity';
+  static String dogIdentityMarks(String dogId) =>
+      '/api/dogs/$dogId/identity/marks';
+  static String dogIdentityReferences(String dogId) =>
+      '/api/dogs/$dogId/identity/references';
+  static String dogIdentityReference(String dogId, String refId) =>
+      '/api/dogs/$dogId/identity/references/$refId';
+  static String dogIdentityReferenceConfirm(String dogId, String refId) =>
+      '/api/dogs/$dogId/identity/references/$refId/confirm';
+  static String eventEvidence(String eventId) =>
+      '/api/events/$eventId/evidence';
+  static String eventAttribution(String eventId) =>
+      '/api/events/$eventId/attribution';
+  static const String overrideClear = '/api/override/clear';
 }
 
 /// LED pattern names
