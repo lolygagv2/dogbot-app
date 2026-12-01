@@ -20,7 +20,7 @@ print(path)
 PROTECTED_PATTERNS=(
     "*.hef"                          # Compiled Hailo model files
     "data/treatbot.db"               # Live database
-    "*.ts"                           # TorchScript model (behavior_14.ts)
+    "/home/morgan/wimzapp/*.ts"      # TorchScript model (behavior_14.ts) — scoped so TypeScript in other repos isn't blocked
     ".env"                           # Environment secrets
     "/etc/systemd/*"                 # System service files
 )

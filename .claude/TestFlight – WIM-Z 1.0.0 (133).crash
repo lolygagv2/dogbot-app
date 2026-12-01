@@ -1,0 +1,484 @@
+Incident Identifier: 154D82DD-160C-4ADB-A4C4-9F1EA0CDA3DA
+Distributor ID:      com.apple.TestFlight
+Hardware Model:      iPhone15,4
+Process:             Runner [74243]
+Path:                /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Runner
+Identifier:          com.wimzai.app
+Version:             1.0.0 (133)
+AppStoreTools:       17F41
+AppVariant:          1:iPhone15,4:18
+Beta:                YES
+Code Type:           ARM-64 (Native)
+Role:                Foreground
+Parent Process:      launchd [1]
+Coalition:           com.wimzai.app [13012]
+
+Date/Time:           2026-06-10 21:26:39.6012 -0400
+Launch Time:         2026-06-10 21:24:53.7353 -0400
+OS Version:          iPhone OS 18.6.2 (22G100)
+Release Type:        User
+Baseband Version:    2.70.02
+Report Version:      104
+
+Exception Type:  EXC_BAD_ACCESS (SIGSEGV)
+Exception Subtype: KERN_INVALID_ADDRESS at 0x00000000000006c8
+Exception Codes: 0x0000000000000001, 0x00000000000006c8
+VM Region Info: 0x6c8 is not in any region.  Bytes before following region: 4366563640
+      REGION TYPE                 START - END      [ VSIZE] PRT/MAX SHRMOD  REGION DETAIL
+      UNUSED SPACE AT START
+--->  
+      __TEXT                   104448000-10444c000 [   16K] r-x/r-x SM=COW  /var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Runner
+Termination Reason: SIGNAL 11 Segmentation fault: 11
+Terminating Process: exc handler [74243]
+
+Triggered by Thread:  14
+
+
+Thread 0 name:
+Thread 0:
+0   CoreGraphics                  	0x000000019e2cc424 CGFontStrikeRelease + 88 (CGFontStrike.c:126)
+1   CoreGraphics                  	0x000000019e32e30c CGFontCacheRemoveFont + 152 (CGFontCache.c:444)
+2   CoreGraphics                  	0x000000019e32e1ec font_finalize + 60 (CGFontCreate.c:572)
+3   CoreFoundation                	0x000000019c172604 _CFRelease + 296 (CFRuntime.c:2197)
+4   CoreText                      	0x000000019e0f9ab8 TBaseFont::~TBaseFont() + 628 (TBaseFont.cpp:257)
+5   CoreText                      	0x000000019e14ebb4 TBaseFont::~TBaseFont() + 16 (TBaseFont.cpp:228)
+6   CoreText                      	0x000000019e0eca54 TDescriptor::~TDescriptor() + 120 (TDescriptor.h:58)
+7   CoreFoundation                	0x000000019c172604 _CFRelease + 296 (CFRuntime.c:2197)
+8   CoreText                      	0x000000019e0f4f3c TFont::~TFont() + 436 (TFont.cpp:102)
+9   CoreFoundation                	0x000000019c172604 _CFRelease + 296 (CFRuntime.c:2197)
+10  Flutter                       	0x0000000105a40d5c decltype(&CFRelease(std::forward<__CTFont const*&>(fp))) SkOverloadedFunctionObject<void (void const*), &CFRelease>::operator()<__CTFont const*&>(__CTFont const*&) const + 4 (SkTypeface_mac_ct.h:65)
+11  Flutter                       	0x0000000105a40d5c std::__fl::unique_ptr<__CTFont const, SkOverloadedFunctionObject<void (void const*), &CFRelease>>::reset[abi:nn210000](__CTFont const*) + 16
+12  Flutter                       	0x0000000105a40d5c std::__fl::unique_ptr<__CTFont const, SkOverloadedFunctionObject<void (void const*), &CFRelease>>::~unique_ptr[abi:nn210000]() + 16
+13  Flutter                       	0x0000000105a40d5c std::__fl::unique_ptr<__CTFont const, SkOverloadedFunctionObject<void (void const*), &CFRelease>>::~unique_ptr[abi:nn210000]() + 16
+14  Flutter                       	0x0000000105a40d5c SkTypeface_Mac::~SkTypeface_Mac() + 68
+15  Flutter                       	0x0000000105a40d5c SkTypeface_Mac::~SkTypeface_Mac() + 68
+16  Flutter                       	0x0000000105a40d5c SkTypeface_Mac::~SkTypeface_Mac() + 84
+17  Flutter                       	0x0000000105b19c90 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (font.cc:21)
+18  Flutter                       	0x0000000105b19c90 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+19  Flutter                       	0x0000000105b19c90 std::__fl::shared_ptr<impeller::Typeface>::~shared_ptr[abi:nn210000]() + 52
+20  Flutter                       	0x0000000105b19c90 std::__fl::shared_ptr<impeller::Typeface>::~shared_ptr[abi:nn210000]() + 52
+21  Flutter                       	0x0000000105b19c90 impeller::Font::~Font() + 64
+22  Flutter                       	0x0000000105b19c90 impeller::Font::~Font() + 84
+23  Flutter                       	0x0000000105b197b4 void std::__fl::allocator_traits<std::__fl::allocator<std::__fl::pair<impeller::ScaledFont const, impeller::FontGlyphAtlas>>>::destroy[abi:nn210000]<std::__fl::pair<impeller::ScaledFont const, impe... + 4 (shared_ptr.h:184)
+24  Flutter                       	0x0000000105b197b4 auto absl::container_internal::map_slot_policy<impeller::ScaledFont, impeller::FontGlyphAtlas>::destroy<std::__fl::allocator<std::__fl::pair<impeller::ScaledFont const, impeller::FontGlyphAtlas>>>(... + 4
+25  Flutter                       	0x0000000105b197b4 auto absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>::destroy<std::__fl::allocator<std::__fl::pair<impeller::ScaledFont const, impeller::FontGlyphAtlas>>... + 4
+26  Flutter                       	0x0000000105b197b4 auto absl::container_internal::common_policy_traits<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, void>::destroy<std::__fl::allocator<std::__fl::pair<... + 4
+27  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 4
+28  Flutter                       	0x0000000105b197b4 void absl::container_internal::CommonFields::RunWithReentrancyGuard<absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas... + 4
+29  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 4
+30  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 4
+31  Flutter                       	0x0000000105b197b4 decltype(std::declval<absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledF... + 4
+32  Flutter                       	0x0000000105b197b4 std::__fl::invoke_result<absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::Scal... + 4
+33  Flutter                       	0x0000000105b197b4 void absl::functional_internal::InvokeObject<absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal:... + 4
+34  Flutter                       	0x0000000105b197b4 absl::FunctionRef<void (absl::container_internal::ctrl_t const*, void*)>::operator()(absl::container_internal::ctrl_t const*, void*) const + 4
+35  Flutter                       	0x0000000105b197b4 void absl::container_internal::(anonymous namespace)::IterateOverFullSlotsImpl<absl::FunctionRef<void (absl::container_internal::ctrl_t const*, void*)>>(absl::container_internal::CommonFields const... + 140
+36  Flutter                       	0x0000000105b197b4 absl::container_internal::IterateOverFullSlots(absl::container_internal::CommonFields const&, unsigned long, absl::FunctionRef<void (absl::container_internal::ctrl_t const*, void*)>) + 140
+37  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 140
+38  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 180
+39  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_set<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 180
+40  Flutter                       	0x0000000105b197b4 absl::container_internal::raw_hash_map<absl::container_internal::FlatHashMapPolicy<impeller::ScaledFont, impeller::FontGlyphAtlas>, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::Scaled... + 180
+41  Flutter                       	0x0000000105b197b4 absl::flat_hash_map<impeller::ScaledFont, impeller::FontGlyphAtlas, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::ScaledFont::Equal, std::__fl::allocator<std::__fl::pair<impeller::Scal... + 180
+42  Flutter                       	0x0000000105b197b4 absl::flat_hash_map<impeller::ScaledFont, impeller::FontGlyphAtlas, absl::hash_internal::Hash<impeller::ScaledFont>, impeller::ScaledFont::Equal, std::__fl::allocator<std::__fl::pair<impeller::Scal... + 180
+43  Flutter                       	0x0000000105b197b4 impeller::GlyphAtlas::~GlyphAtlas() + 180
+44  Flutter                       	0x0000000105b197b4 impeller::GlyphAtlas::~GlyphAtlas() + 180
+45  Flutter                       	0x0000000105b197b4 void std::__fl::__destroy_at[abi:nn210000]<impeller::GlyphAtlas, 0>(impeller::GlyphAtlas*) + 180
+46  Flutter                       	0x0000000105b197b4 void std::__fl::allocator_traits<std::__fl::allocator<impeller::GlyphAtlas>>::destroy[abi:nn210000]<impeller::GlyphAtlas, void, 0>(std::__fl::allocator<impeller::GlyphAtlas>&, impeller::GlyphAtlas*) + 180
+47  Flutter                       	0x0000000105b197b4 void std::__fl::__shared_ptr_emplace<impeller::GlyphAtlas, std::__fl::allocator<impeller::GlyphAtlas>>::__on_zero_shared_impl[abi:nn210000]<std::__fl::allocator<impeller::GlyphAtlas>, 0>() + 180
+48  Flutter                       	0x0000000105b197b4 std::__fl::__shared_ptr_emplace<impeller::GlyphAtlas, std::__fl::allocator<impeller::GlyphAtlas>>::__on_zero_shared() + 208
+49  Flutter                       	0x0000000105b19e20 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (shared_ptr.h:559)
+50  Flutter                       	0x0000000105b19e20 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+51  Flutter                       	0x0000000105b19e20 std::__fl::shared_ptr<impeller::GlyphAtlas>::~shared_ptr[abi:nn210000]() + 72
+52  Flutter                       	0x0000000105b19d00 std::__fl::shared_ptr<impeller::GlyphAtlas>::~shared_ptr[abi:nn210000]() + 8 (glyph_atlas.cc:18)
+53  Flutter                       	0x0000000105b19d00 impeller::GlyphAtlasContext::~GlyphAtlasContext() + 32
+54  Flutter                       	0x0000000105b19d00 impeller::GlyphAtlasContext::~GlyphAtlasContext() + 48
+55  Flutter                       	0x0000000105b1afc8 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (lazy_glyph_atlas.cc:82)
+56  Flutter                       	0x0000000105b1afc8 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+57  Flutter                       	0x0000000105b1afc8 std::__fl::shared_ptr<impeller::GlyphAtlasContext>::~shared_ptr[abi:nn210000]() + 52
+58  Flutter                       	0x0000000105b1afc8 std::__fl::shared_ptr<impeller::GlyphAtlasContext>::~shared_ptr[abi:nn210000]() + 52
+59  Flutter                       	0x0000000105b1afc8 impeller::LazyGlyphAtlas::AtlasData::~AtlasData() + 80
+60  Flutter                       	0x0000000105bfba4c impeller::LazyGlyphAtlas::AtlasData::~AtlasData() + 4 (shared_ptr.h:184)
+61  Flutter                       	0x0000000105bfba4c impeller::LazyGlyphAtlas::~LazyGlyphAtlas() + 16
+62  Flutter                       	0x0000000105bfba4c impeller::LazyGlyphAtlas::~LazyGlyphAtlas() + 16
+63  Flutter                       	0x0000000105bfba4c void std::__fl::__destroy_at[abi:nn210000]<impeller::LazyGlyphAtlas, 0>(impeller::LazyGlyphAtlas*) + 16
+64  Flutter                       	0x0000000105bfba4c void std::__fl::allocator_traits<std::__fl::allocator<impeller::LazyGlyphAtlas>>::destroy[abi:nn210000]<impeller::LazyGlyphAtlas, void, 0>(std::__fl::allocator<impeller::LazyGlyphAtlas>&, impeller:... + 16
+65  Flutter                       	0x0000000105bfba4c void std::__fl::__shared_ptr_emplace<impeller::LazyGlyphAtlas, std::__fl::allocator<impeller::LazyGlyphAtlas>>::__on_zero_shared_impl[abi:nn210000]<std::__fl::allocator<impeller::LazyGlyphAtlas>, 0>() + 16
+66  Flutter                       	0x0000000105bfba4c std::__fl::__shared_ptr_emplace<impeller::LazyGlyphAtlas, std::__fl::allocator<impeller::LazyGlyphAtlas>>::__on_zero_shared() + 32
+67  Flutter                       	0x0000000105bb8b54 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (unique_ptr.h:287)
+68  Flutter                       	0x0000000105bb8b54 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+69  Flutter                       	0x0000000105bb8b54 std::__fl::shared_ptr<impeller::LazyGlyphAtlas>::~shared_ptr[abi:nn210000]() + 52
+70  Flutter                       	0x0000000105bb8b54 std::__fl::shared_ptr<impeller::LazyGlyphAtlas>::~shared_ptr[abi:nn210000]() + 52
+71  Flutter                       	0x0000000105bb8b54 impeller::ContentContext::~ContentContext() + 3536
+72  Flutter                       	0x0000000105bb8b54 impeller::ContentContext::~ContentContext() + 3536
+73  Flutter                       	0x0000000105bb8b54 std::__fl::default_delete<impeller::ContentContext>::operator()[abi:nn210000](impeller::ContentContext*) const + 3536
+74  Flutter                       	0x0000000105bb8b54 std::__fl::unique_ptr<impeller::ContentContext, std::__fl::default_delete<impeller::ContentContext>>::reset[abi:nn210000](impeller::ContentContext*) + 3652
+75  Flutter                       	0x000000010588626c std::__fl::unique_ptr<impeller::ContentContext, std::__fl::default_delete<impeller::ContentContext>>::~unique_ptr[abi:nn210000]() + 8 (shared_ptr.h:184)
+76  Flutter                       	0x000000010588626c std::__fl::unique_ptr<impeller::ContentContext, std::__fl::default_delete<impeller::ContentContext>>::~unique_ptr[abi:nn210000]() + 8
+77  Flutter                       	0x000000010588626c impeller::AiksContext::~AiksContext() + 12
+78  Flutter                       	0x000000010588626c impeller::AiksContext::~AiksContext() + 12
+79  Flutter                       	0x000000010588626c void std::__fl::__destroy_at[abi:nn210000]<impeller::AiksContext, 0>(impeller::AiksContext*) + 12
+80  Flutter                       	0x000000010588626c void std::__fl::allocator_traits<std::__fl::allocator<impeller::AiksContext>>::destroy[abi:nn210000]<impeller::AiksContext, void, 0>(std::__fl::allocator<impeller::AiksContext>&, impeller::AiksCont... + 12
+81  Flutter                       	0x000000010588626c void std::__fl::__shared_ptr_emplace<impeller::AiksContext, std::__fl::allocator<impeller::AiksContext>>::__on_zero_shared_impl[abi:nn210000]<std::__fl::allocator<impeller::AiksContext>, 0>() + 12
+82  Flutter                       	0x000000010588626c std::__fl::__shared_ptr_emplace<impeller::AiksContext, std::__fl::allocator<impeller::AiksContext>>::__on_zero_shared() + 28
+83  Flutter                       	0x0000000105886174 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (shared_ptr.h:559)
+84  Flutter                       	0x0000000105886174 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+85  Flutter                       	0x0000000105886174 std::__fl::shared_ptr<impeller::AiksContext>::~shared_ptr[abi:nn210000]() + 72
+86  Flutter                       	0x00000001058862c8 std::__fl::shared_ptr<impeller::AiksContext>::~shared_ptr[abi:nn210000]() + 4 (ios_context_metal_impeller.mm:36)
+87  Flutter                       	0x00000001058862c8 flutter::IOSContextMetalImpeller::~IOSContextMetalImpeller() + 8
+88  Flutter                       	0x00000001058862c8 flutter::IOSContextMetalImpeller::~IOSContextMetalImpeller() + 8
+89  Flutter                       	0x00000001058862c8 flutter::IOSContextMetalImpeller::~IOSContextMetalImpeller() + 24
+90  Flutter                       	0x0000000105835b90 std::__fl::__shared_count::__release_shared[abi:nn210000]() + 44 (shared_ptr.h:559)
+91  Flutter                       	0x0000000105835b90 std::__fl::__shared_weak_count::__release_shared[abi:nn210000]() + 44
+92  Flutter                       	0x0000000105835b90 std::__fl::shared_ptr<flutter::IOSContext>::~shared_ptr[abi:nn210000]() + 72
+93  Flutter                       	0x0000000105887190 std::__fl::shared_ptr<flutter::IOSContext>::~shared_ptr[abi:nn210000]() + 4 (ios_surface_metal_impeller.mm:32)
+94  Flutter                       	0x0000000105887190 flutter::IOSSurface::~IOSSurface() + 20
+95  Flutter                       	0x0000000105887190 flutter::IOSSurfaceMetalImpeller::~IOSSurfaceMetalImpeller() + 60
+96  Flutter                       	0x0000000105886ea8 flutter::IOSSurfaceMetalImpeller::~IOSSurfaceMetalImpeller() + 4 (ios_surface_metal_impeller.mm:32)
+97  Flutter                       	0x0000000105886ea8 flutter::IOSSurfaceMetalImpeller::~IOSSurfaceMetalImpeller() + 12
+98  Flutter                       	0x000000010588a770 std::__fl::default_delete<flutter::IOSSurface>::operator()[abi:nn210000](flutter::IOSSurface*) const + 12 (platform_view_ios.mm:49)
+99  Flutter                       	0x000000010588a770 std::__fl::unique_ptr<flutter::IOSSurface, std::__fl::default_delete<flutter::IOSSurface>>::reset[abi:nn210000](flutter::IOSSurface*) + 24
+100 Flutter                       	0x000000010588a770 std::__fl::unique_ptr<flutter::IOSSurface, std::__fl::default_delete<flutter::IOSSurface>>::~unique_ptr[abi:nn210000]() + 24
+101 Flutter                       	0x000000010588a770 std::__fl::unique_ptr<flutter::IOSSurface, std::__fl::default_delete<flutter::IOSSurface>>::~unique_ptr[abi:nn210000]() + 24
+102 Flutter                       	0x000000010588a770 flutter::PlatformViewIOS::~PlatformViewIOS() + 92
+103 Flutter                       	0x000000010588857c flutter::PlatformViewIOS::~PlatformViewIOS() + 4 (platform_view_ios.mm:49)
+104 Flutter                       	0x000000010588857c flutter::PlatformViewIOS::~PlatformViewIOS() + 12
+105 Flutter                       	0x0000000105c6ceec std::__fl::default_delete<flutter::PlatformView>::operator()[abi:nn210000](flutter::PlatformView*) const + 12 (function.h:319)
+106 Flutter                       	0x0000000105c6ceec std::__fl::unique_ptr<flutter::PlatformView, std::__fl::default_delete<flutter::PlatformView>>::reset[abi:nn210000](flutter::PlatformView*) + 24
+107 Flutter                       	0x0000000105c6ceec flutter::Shell::~Shell()::$_4::operator()() + 24
+108 Flutter                       	0x0000000105c6ceec auto fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>::operator()<>() const + 28
+109 Flutter                       	0x0000000105c6ceec decltype(std::declval<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>&>()()) std::__fl::__invoke[abi:nn210000]<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>&>(fml::inter... + 28
+110 Flutter                       	0x0000000105c6ceec void std::__fl::__invoke_void_return_wrapper<void, true>::__call[abi:nn210000]<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>&>(fml::internal::CopyableLambda<flutter::Shell::~Shell():... + 28
+111 Flutter                       	0x0000000105c6ceec void std::__fl::__invoke_r[abi:nn210000]<void, fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>&>(fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>&) + 28
+112 Flutter                       	0x0000000105c6ceec std::__fl::__function::__alloc_func<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>, std::__fl::allocator<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>>, void ()>::opera... + 28
+113 Flutter                       	0x0000000105c6ceec std::__fl::__function::__func<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>, std::__fl::allocator<fml::internal::CopyableLambda<flutter::Shell::~Shell()::$_4>>, void ()>::operator()() + 40
+114 Flutter                       	0x0000000105c6c630 flutter::Shell::~Shell() + 1472 (shell.cc:663)
+115 Flutter                       	0x00000001058357cc flutter::Shell::~Shell() + 4 (unique_ptr.h:287)
+116 Flutter                       	0x00000001058357cc std::__fl::default_delete<flutter::Shell>::operator()[abi:nn210000](flutter::Shell*) const + 4
+117 Flutter                       	0x00000001058357cc std::__fl::unique_ptr<flutter::Shell, std::__fl::default_delete<flutter::Shell>>::reset[abi:nn210000](flutter::Shell*) + 28
+118 Flutter                       	0x000000010582ded4 -[FlutterEngine destroyContext] + 64 (FlutterEngine.mm:568)
+119 Flutter                       	0x000000010586f37c -[FlutterViewController appOrSceneWillTerminate] + 76 (FlutterViewController.mm:1089)
+120 CoreFoundation                	0x000000019c17ef80 __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148 (CFNotificationCenter.c:701)
+121 CoreFoundation                	0x000000019c181fb0 ___CFXRegistrationPost_block_invoke + 92 (CFNotificationCenter.c:194)
+122 CoreFoundation                	0x000000019c181ef4 _CFXRegistrationPost + 436 (CFNotificationCenter.c:222)
+123 CoreFoundation                	0x000000019c17fa4c _CFXNotificationPost + 736 (CFNotificationCenter.c:1248)
+124 Foundation                    	0x000000019adf57ac -[NSNotificationCenter postNotificationName:object:userInfo:] + 92 (NSNotification.m:531)
+125 UIKitCore                     	0x000000019fbefa44 -[UIApplication _terminateWithStatus:] + 232 (UIApplication.m:7583)
+126 UIKitCore                     	0x000000019ebd80d8 -[_UISceneLifecycleMultiplexer _evalTransitionToSettings:fromSettings:forceExit:withTransitionStore:] + 112 (_UISceneLifecycleMultiplexer.m:819)
+127 UIKitCore                     	0x000000019f43b684 -[_UISceneLifecycleMultiplexer forceExitWithTransitionContext:scene:] + 164 (_UISceneLifecycleMultiplexer.m:482)
+128 UIKitCore                     	0x000000019fbeb1c0 -[UIApplication workspaceShouldExit:withTransitionContext:] + 164 (UIApplication.m:4237)
+129 FrontBoardServices            	0x00000001b671bc54 __63-[FBSWorkspaceScenesClient willTerminateWithTransitionContext:]_block_invoke_2 + 72 (FBSWorkspaceScenesClient.m:635)
+130 FrontBoardServices            	0x00000001b66ead38 -[FBSWorkspace _calloutQueue_executeCalloutFromSource:withBlock:] + 168 (FBSWorkspace.m:445)
+131 FrontBoardServices            	0x00000001b671bbf4 __63-[FBSWorkspaceScenesClient willTerminateWithTransitionContext:]_block_invoke + 128 (FBSWorkspaceScenesClient.m:632)
+132 libdispatch.dylib             	0x00000001a4120584 _dispatch_client_callout + 16 (client_callout.mm:85)
+133 libdispatch.dylib             	0x00000001a410bab0 _dispatch_block_invoke_direct + 284 (queue.c:515)
+134 FrontBoardServices            	0x00000001b66ea8ac __FBSSERIALQUEUE_IS_CALLING_OUT_TO_A_BLOCK__ + 52 (FBSSerialQueue.m:285)
+135 FrontBoardServices            	0x00000001b66ea748 -[FBSMainRunLoopSerialQueue _targetQueue_performNextIfPossible] + 240 (FBSSerialQueue.m:309)
+136 FrontBoardServices            	0x00000001b66ea7b0 -[FBSMainRunLoopSerialQueue _performNextFromRunLoopSource] + 28 (FBSSerialQueue.m:322)
+137 CoreFoundation                	0x000000019c17992c __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28 (CFRunLoop.c:1970)
+138 CoreFoundation                	0x000000019c179744 __CFRunLoopDoSource0 + 172 (CFRunLoop.c:2014)
+139 CoreFoundation                	0x000000019c1795a0 __CFRunLoopDoSources0 + 232 (CFRunLoop.c:2051)
+140 CoreFoundation                	0x000000019c179f20 __CFRunLoopRun + 840 (CFRunLoop.c:2969)
+141 CoreFoundation                	0x000000019c17badc CFRunLoopRunSpecific + 572 (CFRunLoop.c:3434)
+142 GraphicsServices              	0x00000001e8fa1454 GSEventRunModal + 168 (GSEvent.c:2196)
+143 UIKitCore                     	0x000000019eb9d274 -[UIApplication _run] + 816 (UIApplication.m:3845)
+144 UIKitCore                     	0x000000019eb68a28 UIApplicationMain + 336 (UIApplication.m:5540)
+145 UIKitCore                     	0x000000019ec4a168 UIApplicationMain(_:_:_:_:) + 104 (UIKit.swift:565)
+146 Runner                        	0x000000010444c6ec specialized static UIApplicationDelegate.main() + 28 (/<compiler-generated>:5)
+147 Runner                        	0x000000010444c6ec static AppDelegate.$main() + 28 (AppDelegate.swift:0)
+148 Runner                        	0x000000010444c6ec main + 120
+149 dyld                          	0x00000001c2c0df08 start + 6040 (dyldMain.cpp:1450)
+
+Thread 1 name:
+Thread 1:
+0   libsystem_kernel.dylib        	0x00000001ecfd5ce4 mach_msg2_trap + 8 (:-1)
+1   libsystem_kernel.dylib        	0x00000001ecfd939c mach_msg2_internal + 76 (mach_msg.c:201)
+2   libsystem_kernel.dylib        	0x00000001ecfd92b8 mach_msg_overwrite + 428 (mach_msg.c:0)
+3   libsystem_kernel.dylib        	0x00000001ecfd9100 mach_msg + 24 (mach_msg.c:323)
+4   CoreFoundation                	0x000000019c17b7a0 __CFRunLoopServiceMachPort + 160 (CFRunLoop.c:2637)
+5   CoreFoundation                	0x000000019c17a090 __CFRunLoopRun + 1208 (CFRunLoop.c:3021)
+6   CoreFoundation                	0x000000019c17badc CFRunLoopRunSpecific + 572 (CFRunLoop.c:3434)
+7   Foundation                    	0x000000019adf279c -[NSRunLoop(NSRunLoop) runMode:beforeDate:] + 212 (NSRunLoop.m:375)
+8   Foundation                    	0x000000019adf8020 -[NSRunLoop(NSRunLoop) runUntilDate:] + 64 (NSRunLoop.m:422)
+9   UIKitCore                     	0x000000019eb8756c -[UIEventFetcher threadMain] + 424 (UIEventFetcher.m:1351)
+10  Foundation                    	0x000000019ae58804 __NSThread__start__ + 732 (NSThread.m:991)
+11  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+12  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 2 name:
+Thread 2:
+0   libsystem_kernel.dylib        	0x00000001ecfd5ce4 mach_msg2_trap + 8 (:-1)
+1   libsystem_kernel.dylib        	0x00000001ecfd939c mach_msg2_internal + 76 (mach_msg.c:201)
+2   libsystem_kernel.dylib        	0x00000001ecfd92b8 mach_msg_overwrite + 428 (mach_msg.c:0)
+3   libsystem_kernel.dylib        	0x00000001ecfd9100 mach_msg + 24 (mach_msg.c:323)
+4   CoreFoundation                	0x000000019c17b7a0 __CFRunLoopServiceMachPort + 160 (CFRunLoop.c:2637)
+5   CoreFoundation                	0x000000019c17a090 __CFRunLoopRun + 1208 (CFRunLoop.c:3021)
+6   CoreFoundation                	0x000000019c17badc CFRunLoopRunSpecific + 572 (CFRunLoop.c:3434)
+7   Flutter                       	0x00000001058b3f60 fml::MessageLoopDarwin::Run() + 92 (message_loop_darwin.mm:51)
+8   Flutter                       	0x00000001058b35b8 fml::MessageLoopImpl::DoRun() + 16 (function.h:319)
+9   Flutter                       	0x00000001058b35b8 fml::MessageLoop::Run() + 16 (:-1)
+10  Flutter                       	0x00000001058b35b8 fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0::operator()() const + 16 (:-1)
+11  Flutter                       	0x00000001058b35b8 decltype(std::declval<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0&>()()) std::__fl::__invoke[abi:nn210000]<fml::T... + 16 (:-1)
+12  Flutter                       	0x00000001058b35b8 void std::__fl::__invoke_void_return_wrapper<void, true>::__call[abi:nn210000]<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig con... + 16 (:-1)
+13  Flutter                       	0x00000001058b35b8 void std::__fl::__invoke_r[abi:nn210000]<void, fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0&>(fml::Thread::Thread(... + 16 (:-1)
+14  Flutter                       	0x00000001058b35b8 std::__fl::__function::__alloc_func<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0, std::__fl::allocator<fml::Thread... + 16 (:-1)
+15  Flutter                       	0x00000001058b35b8 std::__fl::__function::__func<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0, std::__fl::allocator<fml::Thread::Thre... + 196 (:-1)
+16  Flutter                       	0x00000001058b32c4 std::__fl::__function::__value_func<void ()>::operator()[abi:nn210000]() const + 20 (thread.cc:73)
+17  Flutter                       	0x00000001058b32c4 std::__fl::function<void ()>::operator()() const + 20 (:-1)
+18  Flutter                       	0x00000001058b32c4 fml::ThreadHandle::ThreadHandle(std::__fl::function<void ()>&&)::$_0::operator()(void*) const + 20 (:-1)
+19  Flutter                       	0x00000001058b32c4 fml::ThreadHandle::ThreadHandle(std::__fl::function<void ()>&&)::$_0::__invoke(void*) + 36 (:-1)
+20  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+21  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 3 name:
+Thread 3:
+0   libsystem_kernel.dylib        	0x00000001ecfd5ce4 mach_msg2_trap + 8 (:-1)
+1   libsystem_kernel.dylib        	0x00000001ecfd939c mach_msg2_internal + 76 (mach_msg.c:201)
+2   libsystem_kernel.dylib        	0x00000001ecfd92b8 mach_msg_overwrite + 428 (mach_msg.c:0)
+3   libsystem_kernel.dylib        	0x00000001ecfd9100 mach_msg + 24 (mach_msg.c:323)
+4   CoreFoundation                	0x000000019c17b7a0 __CFRunLoopServiceMachPort + 160 (CFRunLoop.c:2637)
+5   CoreFoundation                	0x000000019c17a090 __CFRunLoopRun + 1208 (CFRunLoop.c:3021)
+6   CoreFoundation                	0x000000019c17badc CFRunLoopRunSpecific + 572 (CFRunLoop.c:3434)
+7   Flutter                       	0x00000001058b3f60 fml::MessageLoopDarwin::Run() + 92 (message_loop_darwin.mm:51)
+8   Flutter                       	0x00000001058b35b8 fml::MessageLoopImpl::DoRun() + 16 (function.h:319)
+9   Flutter                       	0x00000001058b35b8 fml::MessageLoop::Run() + 16 (:-1)
+10  Flutter                       	0x00000001058b35b8 fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0::operator()() const + 16 (:-1)
+11  Flutter                       	0x00000001058b35b8 decltype(std::declval<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0&>()()) std::__fl::__invoke[abi:nn210000]<fml::T... + 16 (:-1)
+12  Flutter                       	0x00000001058b35b8 void std::__fl::__invoke_void_return_wrapper<void, true>::__call[abi:nn210000]<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig con... + 16 (:-1)
+13  Flutter                       	0x00000001058b35b8 void std::__fl::__invoke_r[abi:nn210000]<void, fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0&>(fml::Thread::Thread(... + 16 (:-1)
+14  Flutter                       	0x00000001058b35b8 std::__fl::__function::__alloc_func<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0, std::__fl::allocator<fml::Thread... + 16 (:-1)
+15  Flutter                       	0x00000001058b35b8 std::__fl::__function::__func<fml::Thread::Thread(std::__fl::function<void (fml::Thread::ThreadConfig const&)> const&, fml::Thread::ThreadConfig const&)::$_0, std::__fl::allocator<fml::Thread::Thre... + 196 (:-1)
+16  Flutter                       	0x00000001058b32c4 std::__fl::__function::__value_func<void ()>::operator()[abi:nn210000]() const + 20 (thread.cc:73)
+17  Flutter                       	0x00000001058b32c4 std::__fl::function<void ()>::operator()() const + 20 (:-1)
+18  Flutter                       	0x00000001058b32c4 fml::ThreadHandle::ThreadHandle(std::__fl::function<void ()>&&)::$_0::operator()(void*) const + 20 (:-1)
+19  Flutter                       	0x00000001058b32c4 fml::ThreadHandle::ThreadHandle(std::__fl::function<void ()>&&)::$_0::__invoke(void*) + 36 (:-1)
+20  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+21  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 4 name:
+Thread 4:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e50 _pthread_cond_wait + 984 (pthread_cond.c:862)
+2   Flutter                       	0x00000001058ad05c std::__fl::__libcpp_condvar_wait[abi:nn210000](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 12 (thread.h:209)
+3   Flutter                       	0x00000001058ad05c std::__fl::condition_variable::wait(std::__fl::unique_lock<std::__fl::mutex>&) + 12 (:-1)
+4   Flutter                       	0x00000001058ad05c void std::__fl::condition_variable::wait<fml::ConcurrentMessageLoop::WorkerMain()::$_0>(std::__fl::unique_lock<std::__fl::mutex>&, fml::ConcurrentMessageLoop::WorkerMain()::$_0) + 48 (:-1)
+5   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::WorkerMain() + 56 (:-1)
+6   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0::operator()() const + 228 (:-1)
+7   Flutter                       	0x00000001058ad05c decltype(std::declval<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0>()()) std::__fl::__invoke[abi:nn210000]<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long):... + 228 (:-1)
+8   Flutter                       	0x00000001058ad05c void std::__fl::__thread_execute[abi:nn210000]<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::ConcurrentMessag... + 228 (:-1)
+9   Flutter                       	0x00000001058ad05c void* std::__fl::__thread_proxy[abi:nn210000]<std::__fl::tuple<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::... + 324 (:-1)
+10  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+11  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 5 name:
+Thread 5:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e50 _pthread_cond_wait + 984 (pthread_cond.c:862)
+2   Flutter                       	0x00000001058ad05c std::__fl::__libcpp_condvar_wait[abi:nn210000](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 12 (thread.h:209)
+3   Flutter                       	0x00000001058ad05c std::__fl::condition_variable::wait(std::__fl::unique_lock<std::__fl::mutex>&) + 12 (:-1)
+4   Flutter                       	0x00000001058ad05c void std::__fl::condition_variable::wait<fml::ConcurrentMessageLoop::WorkerMain()::$_0>(std::__fl::unique_lock<std::__fl::mutex>&, fml::ConcurrentMessageLoop::WorkerMain()::$_0) + 48 (:-1)
+5   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::WorkerMain() + 56 (:-1)
+6   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0::operator()() const + 228 (:-1)
+7   Flutter                       	0x00000001058ad05c decltype(std::declval<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0>()()) std::__fl::__invoke[abi:nn210000]<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long):... + 228 (:-1)
+8   Flutter                       	0x00000001058ad05c void std::__fl::__thread_execute[abi:nn210000]<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::ConcurrentMessag... + 228 (:-1)
+9   Flutter                       	0x00000001058ad05c void* std::__fl::__thread_proxy[abi:nn210000]<std::__fl::tuple<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::... + 324 (:-1)
+10  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+11  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 6 name:
+Thread 6:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e50 _pthread_cond_wait + 984 (pthread_cond.c:862)
+2   Flutter                       	0x00000001058ad05c std::__fl::__libcpp_condvar_wait[abi:nn210000](_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*) + 12 (thread.h:209)
+3   Flutter                       	0x00000001058ad05c std::__fl::condition_variable::wait(std::__fl::unique_lock<std::__fl::mutex>&) + 12 (:-1)
+4   Flutter                       	0x00000001058ad05c void std::__fl::condition_variable::wait<fml::ConcurrentMessageLoop::WorkerMain()::$_0>(std::__fl::unique_lock<std::__fl::mutex>&, fml::ConcurrentMessageLoop::WorkerMain()::$_0) + 48 (:-1)
+5   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::WorkerMain() + 56 (:-1)
+6   Flutter                       	0x00000001058ad05c fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0::operator()() const + 228 (:-1)
+7   Flutter                       	0x00000001058ad05c decltype(std::declval<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long)::$_0>()()) std::__fl::__invoke[abi:nn210000]<fml::ConcurrentMessageLoop::ConcurrentMessageLoop(unsigned long):... + 228 (:-1)
+8   Flutter                       	0x00000001058ad05c void std::__fl::__thread_execute[abi:nn210000]<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::ConcurrentMessag... + 228 (:-1)
+9   Flutter                       	0x00000001058ad05c void* std::__fl::__thread_proxy[abi:nn210000]<std::__fl::tuple<std::__fl::unique_ptr<std::__fl::__thread_struct, std::__fl::default_delete<std::__fl::__thread_struct>>, fml::ConcurrentMessageLoop::... + 324 (:-1)
+10  libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+11  libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 7 name:
+Thread 7:
+0   libsystem_kernel.dylib        	0x00000001ecfdc768 kevent + 8 (:-1)
+1   Flutter                       	0x0000000105cd03c8 dart::bin::EventHandlerImplementation::EventHandlerEntry(unsigned long) + 368 (eventhandler_macos.cc:459)
+2   Flutter                       	0x0000000105d06ed0 dart::bin::ThreadStart(void*) + 88 (thread_macos.cc:65)
+3   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+4   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 8 name:
+Thread 8:
+0   libsystem_kernel.dylib        	0x00000001ecfe9e78 poll + 8 (:-1)
+1   WebRTC                        	0x0000000104bcc548 webrtc::PhysicalSocketServer::WaitPoll(int, bool) + 448 (:-1)
+2   WebRTC                        	0x0000000104bcc378 webrtc::PhysicalSocketServer::Wait(webrtc::TimeDelta, bool) + 164 (:-1)
+3   WebRTC                        	0x0000000104bcf6d8 webrtc::Thread::Get(int) + 344 (:-1)
+4   WebRTC                        	0x0000000104bceba4 webrtc::Thread::ProcessMessages(int) + 180 (:-1)
+5   WebRTC                        	0x0000000104bd0090 webrtc::Thread::PreRun(void*) + 96 (:-1)
+6   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+7   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 9 name:
+Thread 9:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e50 _pthread_cond_wait + 984 (pthread_cond.c:862)
+2   WebRTC                        	0x0000000104bd31cc webrtc::SocketAddress::ipaddr() const + 6096 (:-1)
+3   WebRTC                        	0x0000000104bd7888 webrtc::NullSocketServer::Wait(webrtc::TimeDelta, bool) + 20
+4   WebRTC                        	0x0000000104bcf6d8 webrtc::Thread::Get(int) + 344 (:-1)
+5   WebRTC                        	0x0000000104bceba4 webrtc::Thread::ProcessMessages(int) + 180 (:-1)
+6   WebRTC                        	0x0000000104bd0090 webrtc::Thread::PreRun(void*) + 96 (:-1)
+7   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+8   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 10 name:
+Thread 10:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e50 _pthread_cond_wait + 984 (pthread_cond.c:862)
+2   WebRTC                        	0x0000000104bd31cc webrtc::SocketAddress::ipaddr() const + 6096 (:-1)
+3   WebRTC                        	0x0000000104bd7888 webrtc::NullSocketServer::Wait(webrtc::TimeDelta, bool) + 20
+4   WebRTC                        	0x0000000104bcf6d8 webrtc::Thread::Get(int) + 344 (:-1)
+5   WebRTC                        	0x0000000104bceba4 webrtc::Thread::ProcessMessages(int) + 180 (:-1)
+6   WebRTC                        	0x0000000104bd0090 webrtc::Thread::PreRun(void*) + 96 (:-1)
+7   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+8   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 11 name:
+Thread 11:
+0   libsystem_kernel.dylib        	0x00000001ecfd5c60 semaphore_wait_trap + 8 (:-1)
+1   caulk                         	0x0000000229aad9e4 caulk::semaphore::timed_wait(double) + 224 (semaphore.cpp:98)
+2   caulk                         	0x0000000229aac020 caulk::concurrent::details::worker_thread::run() + 32 (messenger.cpp:236)
+3   caulk                         	0x0000000229ac2ee0 void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<caulk::concurrent::details::worker_thread*>>>(void*) + 96 (thread.h:197)
+4   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+5   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 12 name:
+Thread 12:
+0   libsystem_kernel.dylib        	0x00000001ecfd5c60 semaphore_wait_trap + 8 (:-1)
+1   caulk                         	0x0000000229aad9e4 caulk::semaphore::timed_wait(double) + 224 (semaphore.cpp:98)
+2   caulk                         	0x0000000229aac020 caulk::concurrent::details::worker_thread::run() + 32 (messenger.cpp:236)
+3   caulk                         	0x0000000229ac2ee0 void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<caulk::concurrent::details::worker_thread*>>>(void*) + 96 (thread.h:197)
+4   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+5   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 13 name:
+Thread 13:
+0   libsystem_kernel.dylib        	0x00000001ecfd5c60 semaphore_wait_trap + 8 (:-1)
+1   caulk                         	0x0000000229aad9e4 caulk::semaphore::timed_wait(double) + 224 (semaphore.cpp:98)
+2   caulk                         	0x0000000229aac020 caulk::concurrent::details::worker_thread::run() + 32 (messenger.cpp:236)
+3   caulk                         	0x0000000229ac2ee0 void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, void (caulk::concurrent::details::worker_thread::*)(), std::__1::tuple<caulk::concurrent::details::worker_thread*>>>(void*) + 96 (thread.h:197)
+4   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+5   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 14 name:
+Thread 14 Crashed:
+0   Flutter                       	0x00000001058334dc fml::RefPtr<fml::internal::WeakPtrFlag>::RefPtr(fml::RefPtr<fml::internal::WeakPtrFlag> const&) + 0 (FlutterEngine.mm:1384)
+1   Flutter                       	0x00000001058334dc fml::RefPtr<fml::internal::WeakPtrFlag>::RefPtr(fml::RefPtr<fml::internal::WeakPtrFlag> const&) + 0
+2   Flutter                       	0x00000001058334dc fml::WeakPtr<flutter::PlatformView>::WeakPtr(fml::WeakPtr<flutter::PlatformView> const&) + 0
+3   Flutter                       	0x00000001058334dc fml::WeakPtr<flutter::PlatformView>::WeakPtr(fml::WeakPtr<flutter::PlatformView> const&) + 0
+4   Flutter                       	0x00000001058334dc flutter::Shell::GetPlatformView() + 0
+5   Flutter                       	0x00000001058334dc -[FlutterEngine textureFrameAvailable:] + 20
+6   Flutter                       	0x00000001058694d4 -[FlutterTextureRegistryRelay textureFrameAvailable:] + 128 (FlutterTextureRegistryRelay.mm:34)
+7   Runner                        	0x0000000104559e10 -[FlutterRTCVideoRenderer renderFrame:] + 124 (FlutterRTCVideoRenderer.m:204)
+8   WebRTC                        	0x000000010512b494 webrtc::ARGBToNV12(unsigned char const*, int, unsigned char*, int, unsigned char*, int, int, int) + 37328 (:-1)
+9   WebRTC                        	0x0000000104c07dcc webrtc::RateStatistics::SetWindowSize(long long, long long) + 7820
+10  WebRTC                        	0x0000000104d69e94 webrtc::FieldTrialBasedConfig::GetValue(std::__Cr::basic_string_view<char, std::__Cr::char_traits<char>>) const + 102980 (:-1)
+11  WebRTC                        	0x0000000104e7e310 webrtc::VCMEncodedFrame::CopyCodecSpecific(webrtc::RTPVideoHeader const*) + 155208 (:-1)
+12  WebRTC                        	0x0000000104eaf4b4 webrtc::JsepIceCandidate::candidate() const + 70752 (:-1)
+13  WebRTC                        	0x0000000104d4079c webrtc::TimestampAligner::TranslateTimestamp(long long) const + 53356 (:-1)
+14  libdispatch.dylib             	0x00000001a4120584 _dispatch_client_callout + 16 (client_callout.mm:85)
+15  libdispatch.dylib             	0x00000001a410b560 _dispatch_continuation_pop + 596 (queue.c:325)
+16  libdispatch.dylib             	0x00000001a411e348 _dispatch_source_latch_and_call + 396 (source.c:601)
+17  libdispatch.dylib             	0x00000001a411d020 _dispatch_source_invoke + 844 (source.c:966)
+18  libdispatch.dylib             	0x00000001a410f138 _dispatch_lane_serial_drain + 332 (queue.c:3939)
+19  libdispatch.dylib             	0x00000001a410fdac _dispatch_lane_invoke + 388 (queue.c:4030)
+20  libdispatch.dylib             	0x00000001a411a1dc _dispatch_root_queue_drain_deferred_wlh + 292 (queue.c:7198)
+21  libdispatch.dylib             	0x00000001a4119a60 _dispatch_workloop_worker_thread + 540 (queue.c:6792)
+22  libsystem_pthread.dylib       	0x0000000226620a0c _pthread_wqthread + 292 (pthread.c:2696)
+23  libsystem_pthread.dylib       	0x0000000226620aac start_wqthread + 8 (:-1)
+
+Thread 15 name:
+Thread 15:
+0   libsystem_kernel.dylib        	0x00000001ecfd5ce4 mach_msg2_trap + 8 (:-1)
+1   libsystem_kernel.dylib        	0x00000001ecfd939c mach_msg2_internal + 76 (mach_msg.c:201)
+2   libsystem_kernel.dylib        	0x00000001ecfd92b8 mach_msg_overwrite + 428 (mach_msg.c:0)
+3   libsystem_kernel.dylib        	0x00000001ecfd9100 mach_msg + 24 (mach_msg.c:323)
+4   libEmbeddedSystemAUs.dylib    	0x000000023494ec8c void* caulk::thread_proxy<std::__1::tuple<caulk::thread::attributes, AURemoteIO::IOThread::IOThread(AURemoteIO&, caulk::thread::attributes const&, caulk::mach::os_workgroup_managed const&)::'lambda... + 556 (thread.h:197)
+5   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+6   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 16:
+0   libsystem_pthread.dylib       	0x0000000226620aa4 start_wqthread + 0 (:-1)
+
+Thread 17 name:
+Thread 17:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e7c _pthread_cond_wait + 1028 (pthread_cond.c:862)
+2   Flutter                       	0x0000000105d4bb20 dart::TimedWait(_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*, long long) + 60 (synchronization_posix.cc:147)
+3   Flutter                       	0x0000000105d4bb20 dart::ConditionVariable::WaitMicros(dart::Mutex*, long long) + 116 (:-1)
+4   Flutter                       	0x0000000105e11d38 dart::ThreadPool::Worker::Sleep(long long) + 16 (thread_pool.cc:367)
+5   Flutter                       	0x0000000105e11d38 dart::ThreadPool::WorkerLoop(dart::ThreadPool::Worker*) + 472 (:-1)
+6   Flutter                       	0x0000000105e11d38 dart::ThreadPool::Worker::Main(unsigned long) + 712 (:-1)
+7   Flutter                       	0x0000000105df05d8 dart::ThreadStart(void*) + 272 (os_thread_macos.cc:94)
+8   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+9   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+Thread 18:
+0   libsystem_pthread.dylib       	0x0000000226620aa4 start_wqthread + 0 (:-1)
+
+Thread 19:
+0   libsystem_pthread.dylib       	0x0000000226620aa4 start_wqthread + 0 (:-1)
+
+Thread 20 name:
+Thread 20:
+0   libsystem_kernel.dylib        	0x00000001ecfdb438 __psynch_cvwait + 8 (:-1)
+1   libsystem_pthread.dylib       	0x0000000226621e7c _pthread_cond_wait + 1028 (pthread_cond.c:862)
+2   Flutter                       	0x0000000105d4bb20 dart::TimedWait(_opaque_pthread_cond_t*, _opaque_pthread_mutex_t*, long long) + 60 (synchronization_posix.cc:147)
+3   Flutter                       	0x0000000105d4bb20 dart::ConditionVariable::WaitMicros(dart::Mutex*, long long) + 116 (:-1)
+4   Flutter                       	0x0000000105e11d38 dart::ThreadPool::Worker::Sleep(long long) + 16 (thread_pool.cc:367)
+5   Flutter                       	0x0000000105e11d38 dart::ThreadPool::WorkerLoop(dart::ThreadPool::Worker*) + 472 (:-1)
+6   Flutter                       	0x0000000105e11d38 dart::ThreadPool::Worker::Main(unsigned long) + 712 (:-1)
+7   Flutter                       	0x0000000105df05d8 dart::ThreadStart(void*) + 272 (os_thread_macos.cc:94)
+8   libsystem_pthread.dylib       	0x0000000226623344 _pthread_start + 136 (pthread.c:931)
+9   libsystem_pthread.dylib       	0x0000000226620ab8 thread_start + 8 (:-1)
+
+
+Thread 14 crashed with ARM Thread State (64-bit):
+    x0: 0x0000000106dec000   x1: 0x0000000000000000   x2: 0x0000000000000000   x3: 0xfffff0007fc00000
+    x4: 0x000012d800000000   x5: 0x0000480700000000   x6: 0x000000000000002c   x7: 0x0000000000000000
+    x8: 0x0000000106084000   x9: 0x0000000000000000  x10: 0x000000000253a280  x11: 0x0000000000000055
+   x12: 0x0000000000000055  x13: 0x0000000000000000  x14: 0x000000010608c6a8  x15: 0x0000000106088800
+   x16: 0x0000000106088802  x17: 0x00000001058334c8  x18: 0x0000000000000000  x19: 0x0000000000000000
+   x20: 0x0000000106dec000  x21: 0x000000021451e670  x22: 0x0000000106dec000  x23: 0x0000000112665680
+   x24: 0x00000001126656c8  x25: 0xaaaaaaaaaaaaaaaa  x26: 0x0000000105232be8  x27: 0x0000000000000000
+   x28: 0x000000016ba3f0e0   fp: 0x000000016ba3e120   lr: 0x00000001058694d4
+    sp: 0x000000016ba3e110   pc: 0x00000001058334dc cpsr: 0x40001000
+   esr: 0x92000006 (Data Abort) byte read Translation fault
+
+
+Binary Images:
+        0x104448000 -         0x1045d3fff Runner arm64  <76f9d55981c432deb810e8d9da12d202> /var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Runner
+        0x1046c0000 -         0x1046cffff flutter_local_notifications arm64  <69d37731d09336a281f00196be033efd> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/flutter_local_notifications.framework/flutter_local_notifications
+        0x1046e8000 -         0x1046fbfff flutter_secure_storage arm64  <865e31d6339e3900a8a7e1d96c810ddc> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/flutter_secure_storage.framework/flutter_secure_storage
+        0x10471c000 -         0x104737fff printing arm64  <fdb659264441396998d59e4f4a24f540> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/printing.framework/printing
+        0x104760000 -         0x10477ffff record_darwin arm64  <3574fc0cc2443b2780e939037a8bc898> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/record_darwin.framework/record_darwin
+        0x10492c000 -         0x10534ffff WebRTC arm64  <4c4c44a355553144a1c52204c91b47cd> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/WebRTC.framework/WebRTC
+        0x1054fc000 -         0x10569bfff rive_common arm64  <d0aca97fb02d3553b5a8c3f647ae53cf> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/rive_common.framework/rive_common
+        0x10580c000 -         0x106027fff Flutter arm64  <4c4c442955553144a12d658ccafefdd0> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/Flutter.framework/Flutter
+        0x106a54000 -         0x106a5ffff libobjc-trampolines.dylib arm64e  <def9fca06da1332796903b879ffc755c> /private/preboot/Cryptexes/OS/usr/lib/libobjc-trampolines.dylib
+        0x10a020000 -         0x10aab7fff App arm64  <0c7143a3806526bc4c4ff3023c31911b> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/App.framework/App
+        0x10bb24000 -         0x10bb33fff objective_c arm64  <34af6e6135c531eeb4e042016013efec> /private/var/containers/Bundle/Application/5983B39A-6B4F-4C94-B6B3-129BFC991A62/Runner.app/Frameworks/objective_c.framework/objective_c
+        0x19ade3000 -         0x19ba5705f Foundation arm64e  <c031896b2ef13d89966a0b52d54bceee> /System/Library/Frameworks/Foundation.framework/Foundation
+        0x19c16a000 -         0x19c6e6fff CoreFoundation arm64e  <ae3c93380166397a9643356b14f6ee58> /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
+        0x19e0ac000 -         0x19e2a2ddf CoreText arm64e  <dc78990aa3843d7da28d077c218af501> /System/Library/Frameworks/CoreText.framework/CoreText
+        0x19e2a3000 -         0x19e9a9e5f CoreGraphics arm64e  <fb10b1178497383aa37ff4a4cc275ae3> /System/Library/Frameworks/CoreGraphics.framework/CoreGraphics
+        0x19ea68000 -         0x1a09aa55f UIKitCore arm64e  <5e794caa41623ff6861e45f29f6b8ac0> /System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore
+        0x1a4105000 -         0x1a414ab3f libdispatch.dylib arm64e  <b62778f758273a7ba96da24f7be95416> /usr/lib/system/libdispatch.dylib
+        0x1ac809000 -         0x1ac848fef libsystem_malloc.dylib arm64e  <23c37642b23b34a8bd542ac0b5f36047> /usr/lib/system/libsystem_malloc.dylib
+        0x1b66cc000 -         0x1b679f8bf FrontBoardServices arm64e  <1d4f7bf8ca623218a0749187a2d191ae> /System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices
+        0x1c2bcf000 -         0x1c2c6987b dyld arm64e  <cd2e758de1a23b92aae775d38f66ec54> /usr/lib/dyld
+        0x1e8fa0000 -         0x1e8fa8c7f GraphicsServices arm64e  <d372e13f75053addae13062656f0b1f6> /System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices
+        0x1ecfd5000 -         0x1ed00eebf libsystem_kernel.dylib arm64e  <a9a7ecbd24dd37e6bb23ecbfd9a87e33> /usr/lib/system/libsystem_kernel.dylib
+        0x226620000 -         0x22662c3f3 libsystem_pthread.dylib arm64e  <1ee1922008593cbcbdebdf37ca2e8e4f> /usr/lib/system/libsystem_pthread.dylib
+        0x229aaa000 -         0x229ad1e7f caulk arm64e  <2d837b5b6b9737afb448acf71af422f6> /System/Library/PrivateFrameworks/caulk.framework/caulk
+        0x23494d000 -         0x234a6349b libEmbeddedSystemAUs.dylib arm64e  <c732dfe3dc003a47838f31952c7daca3> /System/Library/Frameworks/AudioToolbox.framework/libEmbeddedSystemAUs.dylib
+
+EOF
