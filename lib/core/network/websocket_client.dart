@@ -391,28 +391,50 @@ class WebSocketClient {
     _handshakeTimeoutTimer?.cancel();
     _tracedFilterDrops.clear();
 
+    // One socket at a time (2026-12-14). A reconnect used to open the new
+    // socket and leave the old one, and its listener, alive. When the relay
+    // then closed the old socket (4003, the new hello superseded it), that
+    // late close was read as the NEW socket dropping: closeCode came from
+    // the new channel (null = retryable), so the client reconnected again,
+    // the relay superseded again, and so on about every 1.5s. The robot saw
+    // "user connected / session ended: superseded" in a loop and the app
+    // showed "Reconnecting". Retire the old socket first, and tie every
+    // callback to its own socket so a retired one can never act.
+    _retireSocket('reconnect');
+
+    WebSocketChannel? channel;
     try {
-      _channel = WebSocketChannel.connect(Uri.parse(_currentUrl!));
+      channel = WebSocketChannel.connect(Uri.parse(_currentUrl!));
+      final socket = channel;
+      _channel = socket;
 
       // Wait for connection to establish (5-second timeout to avoid hanging)
-      await _channel!.ready.timeout(
+      await socket.ready.timeout(
         const Duration(seconds: 5),
         onTimeout: () {
-          _channel?.sink.close();
-          _channel = null;
           throw Exception('WebSocket handshake timed out after 5s');
         },
       );
+
+      // disconnect() or a newer connect replaced this socket while it was
+      // still opening: it is not ours any more.
+      if (!identical(_channel, socket)) {
+        connTrace('ws-open-stale', 'socket replaced while opening — closed');
+        _closeQuietly(socket);
+        return;
+      }
 
       _setState(WsConnectionState.connected);
       _reconnectAttempts = 0;
       connTrace('ws-relay-open', _currentUrl ?? '');
 
       // Listen for messages FIRST so the relay's session_ack is never missed.
-      _subscription = _channel!.stream.listen(
-        _onMessage,
-        onError: _onError,
-        onDone: _onDone,
+      _subscription = socket.stream.listen(
+        (message) {
+          if (identical(_channel, socket)) _onMessage(message);
+        },
+        onError: (Object error) => _onError(socket, error),
+        onDone: () => _onDone(socket),
       );
 
       // Fix #1: session_hello MUST be the first frame on the socket. The
@@ -448,9 +470,36 @@ class WebSocketClient {
     } catch (e) {
       print('WebSocket connection error: $e');
       connTrace('ws-connect-error', '$e');
+      if (channel != null) {
+        _closeQuietly(channel);
+        // A failure on a socket that was already replaced is not a failure
+        // of the current connection.
+        if (!identical(_channel, channel)) return;
+        _channel = null;
+      }
       _setState(WsConnectionState.error);
       _scheduleReconnect();
     }
+  }
+
+  /// Close a socket whose outcome no longer matters.
+  void _closeQuietly(WebSocketChannel socket) {
+    // ignore: discarded_futures
+    socket.sink.close().catchError((_) {});
+  }
+
+  /// Detach and close the current socket so none of its callbacks can act
+  /// on the connection that replaces it.
+  void _retireSocket(String why) {
+    final socket = _channel;
+    final subscription = _subscription;
+    _channel = null;
+    _subscription = null;
+    if (socket == null && subscription == null) return;
+    connTrace('ws-retire-socket', why);
+    // ignore: discarded_futures
+    subscription?.cancel();
+    if (socket != null) _closeQuietly(socket);
   }
 
   /// Check if a message is from the currently targeted robot.
@@ -925,19 +974,41 @@ class WebSocketClient {
     }
   }
 
-  void _onError(dynamic error) {
+  void _onError(WebSocketChannel socket, Object error) {
+    if (!identical(_channel, socket)) {
+      connTrace('ws-stale-error', 'ignored error from a retired socket');
+      return;
+    }
     print('WebSocket error: $error');
+    connTrace('ws-error', '$error');
+    // The socket is finished. Retire it so the close that follows the error
+    // is not counted as a second failure (it used to schedule a second
+    // reconnect and double the backoff step).
+    _handshakeTimeoutTimer?.cancel();
+    _pingTimer?.cancel();
+    _handshakeComplete = false;
+    _pendingFrames.clear();
+    _retireSocket('error');
     _setState(WsConnectionState.error);
     _scheduleReconnect();
   }
 
-  void _onDone() {
+  void _onDone(WebSocketChannel socket) {
     // B1 diagnostics: surface the close code/reason so we can tell
     // 4000 (bad session_hello), 4001 (superseded), 4002 (heartbeat)
-    // apart from a normal disconnect.
-    final code = _channel?.closeCode;
-    final reason = _channel?.closeReason;
+    // apart from a normal disconnect. Read from the socket that closed.
+    final code = socket.closeCode;
+    final reason = socket.closeReason;
+    if (!identical(_channel, socket)) {
+      // A retired socket closing (the relay's 4003 after our own reconnect
+      // lands here). It says nothing about the live connection.
+      connTrace('ws-stale-close', 'code=$code reason=$reason — ignored');
+      return;
+    }
     print('WebSocket closed (code=$code, reason=$reason)');
+    connTrace('ws-closed', 'code=$code reason=$reason');
+    _channel = null;
+    _subscription = null;
     // Fix #1: a close before session_ack means the relay never confirmed
     // this session — drop the queued frames. They are tied to this
     // session_id and must not be replayed on the next connection;
@@ -1130,7 +1201,14 @@ class WebSocketClient {
         '${_handshakeTimeout.inSeconds}s — handshake failed, closing');
     connTrace('ws-handshake-timeout', '');
     _pendingFrames.clear();
-    _channel?.sink.close();
+    // Retire the socket and retry now. Waiting for its close event could
+    // hang on a half-dead socket, and that late close must not be mistaken
+    // for the next socket's.
+    _pingTimer?.cancel();
+    _retireSocket('handshake-timeout');
+    _closeReasonController.add(WsCloseReason.retryable);
+    _setState(WsConnectionState.disconnected);
+    _scheduleReconnect();
   }
 
   /// Send a command to the robot via relay
@@ -1301,13 +1379,13 @@ class WebSocketClient {
     sendCommand('carousel_rotate');
   }
 
-  /// Set treat counter after a partial load: [count] = treats loaded (zeroes
-  /// treats_given robot-side). `capacity` is deliberately NOT sent (2026-09-04):
-  /// the carousel is a fixed 44 slots, and the robot derives remaining from
-  /// count alone when capacity is omitted. Robot replies with
-  /// treat_counter_ack carrying the authoritative counter fields.
-  void sendTreatCounterSet(int count) {
-    sendCommand('treat_counter_set', {'count': count});
+  /// Set treat counter after a load: [count] = treats loaded (zeroes
+  /// treats_given robot-side), [capacity] = what the box holds. Capacity is
+  /// always sent (2026-12-14, boxes differ in size): without it the robot
+  /// takes capacity = count, which is wrong after a partial load. Robot
+  /// replies with treat_counter_ack carrying the authoritative counter fields.
+  void sendTreatCounterSet(int count, {required int capacity}) {
+    sendCommand('treat_counter_set', {'count': count, 'capacity': capacity});
   }
 
   /// Zero treats_given, keeping capacity. Robot replies with treat_counter_ack

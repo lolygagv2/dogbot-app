@@ -1686,6 +1686,14 @@
       }
     }
   },
+  "treatCounterCapacityHint": "간식통 용량 (현재 {capacity})",
+  "@treatCounterCapacityHint": {
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "treatCounterSet": "설정",
   "eventFeedSgActive": "사일런트 가디언 작동 중",
   "eventFeedWatching": "활동을 지켜보는 중...",

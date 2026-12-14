@@ -1686,6 +1686,14 @@
       }
     }
   },
+  "treatCounterCapacityHint": "Box holds (now {capacity})",
+  "@treatCounterCapacityHint": {
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "treatCounterSet": "Set",
   "eventFeedSgActive": "Silent Guardian Active",
   "eventFeedWatching": "Watching for activity...",

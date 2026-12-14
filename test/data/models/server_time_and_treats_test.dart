@@ -50,9 +50,9 @@ void main() {
       });
       expect(t.treatsGiven, 7);
       expect(t.treatsRemaining, 37);
-      expect(kTreatCapacity, 44,
-          reason: 'capacity is a physical constant — 4 wheels × 11 usable '
-              'slots — never soft-coded from the robot');
+      expect(kDefaultTreatCapacity, 44,
+          reason: 'capacity is the owner\'s per-robot setting (default 44), '
+              'never taken from the robot\'s treat_capacity');
     });
 
     test('lenient numeric types never drop the frame', () {

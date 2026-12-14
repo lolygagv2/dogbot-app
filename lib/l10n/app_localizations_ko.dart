@@ -2624,6 +2624,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String treatCounterCapacityHint(int capacity) {
+    return '간식통 용량 (현재 $capacity)';
+  }
+
+  @override
   String get treatCounterSet => '설정';
 
   @override

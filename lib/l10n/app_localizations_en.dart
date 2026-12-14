@@ -2702,6 +2702,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String treatCounterCapacityHint(int capacity) {
+    return 'Box holds (now $capacity)';
+  }
+
+  @override
   String get treatCounterSet => 'Set';
 
   @override

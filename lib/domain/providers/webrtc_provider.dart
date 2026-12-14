@@ -41,11 +41,17 @@ class WebRTCConnectionState {
     String? errorMessage,
     bool? isAudioMuted,
     bool? isAutoListening,
+    bool clearSessionId = false,
   }) {
     return WebRTCConnectionState(
       state: state ?? this.state,
       renderer: renderer ?? this.renderer,
-      sessionId: sessionId ?? this.sessionId,
+      // `sessionId: null` means "keep", so clearing needs its own flag.
+      // Without it a closed session's id was never cleared (2026-12-14):
+      // every later teardown re-sent webrtc_close for it, including the
+      // relay's echo of our own close, and since the id is reused for the
+      // next video those extra closes could land on a live session.
+      sessionId: clearSessionId ? null : (sessionId ?? this.sessionId),
       errorMessage: errorMessage,
       isAudioMuted: isAudioMuted ?? this.isAudioMuted,
       isAutoListening: isAutoListening ?? this.isAutoListening,
@@ -124,6 +130,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     _setupWebSocketListeners();
     _setupDeviceIdListener();
     _setupSleepListener();
+    _setupRobotReturnListener();
   }
 
   /// True while the robot is asleep or the user has just asked it to sleep.
@@ -143,7 +150,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
         _connectTimeoutTimer?.cancel();
         // Drop our side of the session now (the robot closes its own).
         // ignore: discarded_futures
-        _closeInternal().whenComplete(() {
+        _closeInternal(reason: 'robot-asleep').whenComplete(() {
           if (mounted && _robotAsleep) {
             state = state.copyWith(
                 state: WebRTCState.disconnected, errorMessage: null);
@@ -160,6 +167,65 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
         });
       }
     }, fireImmediately: true);
+  }
+
+  /// A robot that restarts forgets its video sessions, but our peer
+  /// connection can still read "connected" for many seconds until ICE
+  /// notices. When the robot comes back online while we hold a session,
+  /// check that video bytes are still arriving; if not, ask for a new
+  /// session right away instead of waiting out the ICE and retry timers.
+  void _setupRobotReturnListener() {
+    _ref.listen<ConnectionState>(connectionProvider, (prev, next) {
+      if (prev == null || prev.isRobotOnline || !next.isRobotOnline) return;
+      if (!_videoRequested || _lastDeviceId == null) return;
+      if (_isPaused || _robotAsleep || _isRequesting) return;
+      if (state.state == WebRTCState.connected && _peerConnection != null) {
+        // ignore: discarded_futures
+        _verifySessionAfterRobotReturn();
+      } else if (state.state != WebRTCState.connecting) {
+        connTrace('webrtc-robot-return', 'no live video — requesting');
+        _reconnectAttempts = 0;
+        // ignore: discarded_futures
+        requestVideoStream(_lastDeviceId!);
+      }
+    });
+  }
+
+  Future<int?> _inboundVideoBytes(RTCPeerConnection pc) async {
+    try {
+      for (final report in await pc.getStats()) {
+        final v = report.values;
+        if (v['type'] == 'inbound-rtp' &&
+            (v['kind'] == 'video' || v['mediaType'] == 'video')) {
+          final bytes = v['bytesReceived'];
+          if (bytes is num) return bytes.toInt();
+          if (bytes is String) return int.tryParse(bytes);
+        }
+      }
+    } catch (e) {
+      connTrace('webrtc-robot-return', 'stats failed: $e');
+    }
+    return null;
+  }
+
+  Future<void> _verifySessionAfterRobotReturn() async {
+    final pc = _peerConnection;
+    if (pc == null) return;
+    final before = await _inboundVideoBytes(pc);
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted || !identical(_peerConnection, pc)) return;
+    final after = await _inboundVideoBytes(pc);
+    if (!mounted || !identical(_peerConnection, pc)) return;
+    if (before != null && after != null && after > before) {
+      connTrace('webrtc-robot-return',
+          'video still flowing ($before→$after bytes) — session kept');
+      return;
+    }
+    connTrace('webrtc-robot-return',
+        'no video since robot came back ($before→$after) — new session');
+    if (_lastDeviceId == null || _isPaused || _robotAsleep) return;
+    _reconnectAttempts = 0;
+    await requestVideoStream(_lastDeviceId!, force: true);
   }
 
   /// Load saved mute preference from SharedPreferences
@@ -420,7 +486,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
       _renderer!.srcObject = null;
     }
 
-    await _closeInternal();
+    await _closeInternal(reason: 'device-switch');
 
     // Set the new target BEFORE the WS reconnect so the deviceStatusStream
     // listener auto-fires requestVideoStream(_lastDeviceId!) for the right
@@ -492,8 +558,28 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     // Listen for close messages (robot disconnected) - auto-reconnect
     _subscriptions.add(
       wsClient.webrtcCloseStream.listen((message) async {
-        print('WebRTC: Received close from relay, will auto-reconnect');
-        await _closeInternal();
+        final closedId = message['session_id'] as String?;
+        final ours = state.sessionId;
+        // The relay echoes every webrtc_close we send. By then our side is
+        // already torn down, and whoever closed has decided what happens
+        // next. Acting on the echo armed a second reconnect timer and
+        // burned a retry on every close (2026-12-14).
+        if (ours == null && _peerConnection == null) {
+          connTrace('webrtc-close-recv',
+              'session=$closedId — no live session (echo of our close), ignored');
+          return;
+        }
+        if (closedId != null && ours != null && closedId != ours) {
+          connTrace('webrtc-close-recv',
+              'session=$closedId is not ours ($ours) — ignored');
+          return;
+        }
+        connTrace('webrtc-close-recv',
+            'session=$closedId reason=${message['reason']} — closed by the '
+            'other side, rebuilding');
+        // The other side already dropped the session: do not send it a
+        // webrtc_close for a session it no longer has.
+        await _closeInternal(reason: 'remote-close', notifyRemote: false);
         _scheduleReconnect();
       }),
     );
@@ -572,7 +658,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
 
   /// Request video stream from robot
   /// Build 44: Enhanced to prevent video bleeding between devices
-  Future<void> requestVideoStream(String deviceId) async {
+  Future<void> requestVideoStream(String deviceId, {bool force = false}) async {
     if (_robotAsleep) {
       // Remember what was wanted; it starts when the robot wakes.
       connTrace('webrtc-request-skip', 'robot asleep device=$deviceId');
@@ -584,7 +670,8 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     final switchingDevice = _lastDeviceId != null && _lastDeviceId != deviceId;
 
     // Skip if already connected to THIS SAME device
-    if (!switchingDevice &&
+    if (!force &&
+        !switchingDevice &&
         _peerConnection != null &&
         _peerConnection!.connectionState ==
             RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
@@ -613,7 +700,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
       // Build 44: Always close existing session when switching devices or if we have one
       if (switchingDevice || _peerConnection != null || state.sessionId != null) {
         print('WebRTC: Closing existing session ${state.sessionId} before new request');
-        await _closeInternal();
+        await _closeInternal(reason: force ? 'new-request-forced' : 'new-request');
         // Longer delay when switching devices to ensure relay processes the close
         await Future.delayed(Duration(milliseconds: switchingDevice ? 1000 : 500));
       }
@@ -669,10 +756,26 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
         'sdpSemantics': 'unified-plan',
       };
 
-      _peerConnection = await createPeerConnection(config);
+      // A second credentials frame must not orphan a live peer connection.
+      final stale = _peerConnection;
+      if (stale != null) {
+        connTrace('webrtc-credentials', 'replacing an existing peer connection');
+        _peerConnection = null;
+        _detachPeerConnection(stale);
+        // ignore: discarded_futures
+        stale.close().catchError((_) {});
+      }
+
+      final pc = await createPeerConnection(config);
+      _peerConnection = pc;
+      // Every callback below belongs to THIS peer connection. A late event
+      // from one we already closed (its own "closed" state, a stray ICE
+      // candidate) must never tear down or signal for its replacement.
+      bool current() => identical(_peerConnection, pc);
 
       // Handle incoming tracks from robot (video + audio)
       _peerConnection!.onTrack = (RTCTrackEvent event) {
+        if (!current()) return;
         print('WebRTC: Received track: ${event.track.kind}');
         if (event.track.kind == 'video' && event.streams.isNotEmpty) {
           final stream = event.streams[0];
@@ -724,6 +827,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
 
       // Handle ICE candidates - send to relay for forwarding to robot
       _peerConnection!.onIceCandidate = (RTCIceCandidate candidate) {
+        if (!current()) return;
         final candidateType = _parseIceCandidateType(candidate.candidate);
         print('WebRTC: Local ICE candidate: $candidateType');
         connTrace('ice-candidate', candidateType);
@@ -741,6 +845,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
 
       // Handle connection state changes and auto-reconnect
       _peerConnection!.onConnectionState = (RTCPeerConnectionState connState) {
+        if (!current()) return;
         print('WebRTC: Connection state: $connState');
         connTrace('pc-state', connState.toString());
         // Build 111: only `failed`/`closed` (or the connect timeout) are
@@ -774,6 +879,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
                 '${_disconnectGrace.inSeconds}s grace before failing');
             _disconnectGraceTimer?.cancel();
             _disconnectGraceTimer = Timer(_disconnectGrace, () {
+              if (!current()) return;
               if (_peerConnection?.connectionState ==
                   RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
                 return; // recovered on its own
@@ -805,6 +911,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
 
       // Handle incoming data channel from robot (use this one for sending)
       _peerConnection!.onDataChannel = (RTCDataChannel channel) {
+        if (!current()) return;
         print('WebRTC: Received data channel from robot: ${channel.label}');
         _dataChannel = channel;  // Store the robot's channel
         _setupDataChannel(channel);
@@ -1073,7 +1180,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
   /// disposes the PC; only then do we schedule the retry.
   void _failAndReconnect() {
     // ignore: discarded_futures
-    _closeInternal().whenComplete(_scheduleReconnect);
+    _closeInternal(reason: 'pc-failed').whenComplete(_scheduleReconnect);
   }
 
   /// Schedule auto-reconnect with exponential backoff
@@ -1132,10 +1239,46 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     await requestVideoStream(_lastDeviceId!);
   }
 
+  /// Stop a peer connection's callbacks from reaching this notifier.
+  void _detachPeerConnection(RTCPeerConnection pc) {
+    pc.onTrack = null;
+    pc.onIceCandidate = null;
+    pc.onConnectionState = null;
+    pc.onIceConnectionState = null;
+    pc.onIceGatheringState = null;
+    pc.onDataChannel = null;
+  }
+
   /// Internal close without clearing device ID (for reconnect)
   /// Build 44: More thorough cleanup to prevent video bleeding
-  Future<void> _closeInternal() async {
-    print('WebRTC: _closeInternal - stopping all streams and connections');
+  ///
+  /// [reason] is traced (Settings → Connection Diagnostics) so every
+  /// app-side video close can be matched to what the robot logged.
+  /// [notifyRemote] false = the other side closed first; send nothing.
+  Future<void> _closeInternal({
+    required String reason,
+    bool notifyRemote = true,
+  }) async {
+    print('WebRTC: _closeInternal ($reason) - stopping all streams and connections');
+    // Take ownership of the session before the first await, so a second
+    // teardown that starts while this one is still closing (the relay's
+    // echo, the peer connection's own "closed" event) finds nothing left
+    // to close and sends nothing.
+    final sessionId = state.sessionId;
+    final pc = _peerConnection;
+    final dataChannel = _dataChannel;
+    _peerConnection = null;
+    _dataChannel = null;
+    _dataChannelOpen = false;
+    if (pc != null) _detachPeerConnection(pc);
+    if (sessionId != null || pc != null) {
+      connTrace('webrtc-close',
+          'reason=$reason session=$sessionId '
+          'pc=${pc?.connectionState} notify=$notifyRemote');
+    }
+    if (sessionId != null) {
+      state = state.copyWith(clearSessionId: true);
+    }
     cancelAutoListen();
     // Build 111: kill the connect-timeout / disconnect-grace timers so a stale
     // one can't fire an error or reconnect after we've already torn down.
@@ -1158,14 +1301,17 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     }
 
     // Send close message to relay
-    if (state.sessionId != null) {
+    if (notifyRemote && sessionId != null) {
       try {
         final wsClient = _ref.read(websocketClientProvider);
         wsClient.send({
           'type': 'webrtc_close',
-          'session_id': state.sessionId,
+          'session_id': sessionId,
+          // Why the app closed, for the relay to log and pass to the robot
+          // (2026-12-14): a close with no reason could not be traced.
+          'reason': 'app:$reason',
         });
-        print('WebRTC: Sent webrtc_close for session ${state.sessionId}');
+        print('WebRTC: Sent webrtc_close for session $sessionId');
       } catch (e) {
         print('WebRTC: Error sending close message: $e');
       }
@@ -1175,32 +1321,32 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     _audioStream = null;
 
     // Close data channel first (before peer connection)
-    if (_dataChannel != null) {
+    if (dataChannel != null) {
       try {
-        await _dataChannel!.close();
+        await dataChannel.close();
         print('WebRTC: Data channel closed');
       } catch (_) {
         // Ignore - already closed or peer connection null
       }
-      _dataChannel = null;
     }
-    _dataChannelOpen = false;
 
     // Close peer connection
-    if (_peerConnection != null) {
+    if (pc != null) {
       try {
-        await _peerConnection!.close();
+        await pc.close();
         print('WebRTC: Peer connection closed');
       } catch (_) {
         // Ignore - already closed
       }
-      _peerConnection = null;
     }
 
-    state = state.copyWith(
-      state: WebRTCState.disconnected,
-      sessionId: null,
-    );
+    // A new session may have started while the old one was closing: leave
+    // its state alone.
+    if (_peerConnection != null || state.sessionId != null) {
+      connTrace('webrtc-close', 'reason=$reason done — newer session kept');
+      return;
+    }
+    state = state.copyWith(state: WebRTCState.disconnected);
     // Robot's video-quality state is per-session — clear it so the settings
     // screen shows "not connected" instead of stale data.
     _ref.read(videoQualityStateProvider.notifier).clear();
@@ -1218,7 +1364,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     _reconnectAttempts = 0;
     _isRequesting = false;
     print('WebRTC: Paused (app backgrounded) - closing connection, suppressing reconnects');
-    await _closeInternal();
+    await _closeInternal(reason: 'app-backgrounded');
   }
 
   /// Pause only video tracks when app is backgrounded (background audio mode).
@@ -1278,7 +1424,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     _reconnectAttempts = 0;
     _isRequesting = false;
     _lastDeviceId = null;  // Clear to prevent auto-reconnect
-    await _closeInternal();
+    await _closeInternal(reason: 'user-close');
   }
 
   /// B4: Hard teardown — wipes peer connection, ICE buffers, and all state.
@@ -1293,7 +1439,7 @@ class WebRTCNotifier extends StateNotifier<WebRTCConnectionState> {
     _isRequesting = false;
     _isPaused = false;
     _isVideoOnlyPause = false;
-    await _closeInternal();
+    await _closeInternal(reason: 'hard-teardown');
   }
 
   /// Build 134: full shutdown for app termination (AppLifecycleState.detached).

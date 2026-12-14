@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/network/websocket_client.dart';
 import '../../data/models/robot_state.dart';
-import '../../data/models/telemetry.dart';
 import '../../core/utils/conn_trace.dart';
 import 'connection_mode_provider.dart';
 import 'connection_provider.dart';
@@ -13,6 +12,8 @@ import 'dog_profiles_provider.dart';
 import 'mode_provider.dart';
 import 'robot_state_provider.dart';
 import 'settings_provider.dart';
+import 'telemetry_provider.dart';
+import 'treat_capacity_provider.dart';
 import 'webrtc_provider.dart';
 import '../../data/models/treat_refusal.dart';
 
@@ -451,27 +452,43 @@ class TreatControl {
   }
 
   /// Set treat counter after a partial load: [count] = treats loaded.
-  /// Capacity is never sent — the carousel is physically [kTreatCapacity]
-  /// slots and the app no longer exposes a capacity control (2026-09-04).
+  /// Clamped to the robot's box capacity (treatCapacityProvider), which is
+  /// sent along so the robot's counter uses the same box size.
   void setCount(int count) {
     if (!_ref.read(connectionProvider).isConnected) return;
+    final capacity = _ref.read(treatCapacityProvider);
     _ref
         .read(websocketClientProvider)
-        .sendTreatCounterSet(count.clamp(0, kTreatCapacity));
+        .sendTreatCounterSet(count.clamp(0, capacity), capacity: capacity);
   }
 
-  /// Carousel capacity (hard physical constant).
-  static const int fullTreatCount = kTreatCapacity;
-
-  /// Full refill: set the robot to 44 loaded. Sends treat_counter_set with
-  /// count=44 rather than treat_counter_reset because reset KEEPS the robot's
-  /// stored capacity — and the old "Loaded" box had already pushed
-  /// treatbot2's capacity to 29 (set_treat_count(count) sets capacity=count
-  /// when no capacity is given). count=44 pins capacity back to the physical
-  /// 44 and zeroes given, so remaining reads 44 on every robot.
+  /// Full refill: set the robot to a full box. Sends treat_counter_set with
+  /// count = capacity rather than treat_counter_reset because reset KEEPS
+  /// the robot's stored capacity, which may not match the box (a partial
+  /// load once pushed treatbot2's to 29). This pins the robot's capacity to
+  /// the box size and zeroes given, so remaining reads a full box.
   void resetCount() {
     if (!_ref.read(connectionProvider).isConnected) return;
-    _ref.read(websocketClientProvider).sendTreatCounterSet(kTreatCapacity);
+    final capacity = _ref.read(treatCapacityProvider);
+    _ref
+        .read(websocketClientProvider)
+        .sendTreatCounterSet(capacity, capacity: capacity);
+  }
+
+  /// Change what the box holds. Saved for this robot; when connected, the
+  /// robot is told too, keeping the treats it has left (never more than the
+  /// new box holds). With no count known yet, only the setting is saved and
+  /// the robot learns the size at the next refill.
+  Future<void> setCapacity(int capacity) async {
+    await _ref.read(treatCapacityProvider.notifier).setCapacity(capacity);
+    final next = _ref.read(treatCapacityProvider);
+    final remaining = _ref.read(treatsRemainingProvider);
+    if (remaining == null || !_ref.read(connectionProvider).isConnected) {
+      return;
+    }
+    _ref
+        .read(websocketClientProvider)
+        .sendTreatCounterSet(remaining.clamp(0, next), capacity: next);
   }
 
   /// Clear treat carousel jam — rotates carousel motor to dislodge stuck treat

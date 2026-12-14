@@ -5,15 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models/telemetry.dart';
 import '../../../domain/providers/control_provider.dart';
 import '../../../domain/providers/telemetry_provider.dart';
+import '../../../domain/providers/treat_capacity_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 /// Treat counter indicator for the AppBar.
-/// Shows treats REMAINING out of the fixed 44-slot carousel ("37/44").
+/// Shows treats REMAINING out of the robot's box capacity ("30/33").
 /// B160 (2026-09-04): remaining is the one figure rendered — it follows
 /// whichever counter field the latest robot frame carried (periodic status
 /// frames carry treats_remaining; acks carry treats_given), so the chip can
-/// no longer latch on a stale value. Capacity is a hard physical constant.
+/// no longer latch on a stale value. Capacity is the per-robot setting
+/// (treatCapacityProvider), changed in the sheet.
 /// Tap to open management sheet (2-tap reset for expo demos).
 class TreatCounterIndicator extends ConsumerWidget {
   const TreatCounterIndicator({super.key});
@@ -21,9 +23,10 @@ class TreatCounterIndicator extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final remaining = ref.watch(treatsRemainingProvider); // null = no data yet
+    final capacity = ref.watch(treatCapacityProvider);
     final w = context.wimz;
 
-    // Empty = error (cookie icon + "0/44" text); low = ink-muted with a
+    // Empty = error (cookie icon + "0/33" text); low = ink-muted with a
     // warning badge icon; healthy = ink. Never colour alone.
     final Color color;
     final String label;
@@ -38,7 +41,7 @@ class TreatCounterIndicator extends ConsumerWidget {
       } else {
         color = w.ink;
       }
-      label = '$remaining/$kTreatCapacity';
+      label = '$remaining/$capacity';
     }
 
     return GestureDetector(
@@ -77,14 +80,15 @@ class TreatCounterIndicator extends ConsumerWidget {
   void _showTreatSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (context) => const _TreatManagementSheet(),
     );
   }
 }
 
 /// Bottom sheet for managing the treat counter — full-refill reset, jam
-/// clear, or "Treats loaded" for a partial load. No capacity control: the
-/// carousel is always 44 slots. Commands are fire-and-forget; the robot's
+/// clear, "Treats loaded" for a partial load, and "Box holds" for the box
+/// capacity (boxes differ: 33, 44). Commands are fire-and-forget; the robot's
 /// treat_counter_ack (carrying real values) updates the UI via telemetry.
 class _TreatManagementSheet extends ConsumerStatefulWidget {
   const _TreatManagementSheet();
@@ -96,22 +100,25 @@ class _TreatManagementSheet extends ConsumerStatefulWidget {
 
 class _TreatManagementSheetState extends ConsumerState<_TreatManagementSheet> {
   final _countController = TextEditingController();
+  final _capacityController = TextEditingController();
   bool _isClearing = false;
 
   @override
   void dispose() {
     _countController.dispose();
+    _capacityController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final remaining = ref.watch(treatsRemainingProvider);
+    final capacity = ref.watch(treatCapacityProvider);
 
     final l = context.l10n;
     final w = context.wimz;
     final headline =
-        remaining != null ? l.treatCounterOf(remaining, kTreatCapacity) : '—';
+        remaining != null ? l.treatCounterOf(remaining, capacity) : '—';
     final bool isEmpty = remaining == 0;
 
     return SafeArea(
@@ -156,7 +163,7 @@ class _TreatManagementSheetState extends ConsumerState<_TreatManagementSheet> {
               ),
             ],
             const SizedBox(height: 24),
-            // Refilled → zero the given counter (full 44)
+            // Refilled → zero the given counter (full box)
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -220,7 +227,7 @@ class _TreatManagementSheetState extends ConsumerState<_TreatManagementSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            // Partial load: single "Treats loaded" field (max 44)
+            // Partial load: "Treats loaded" field (max = box capacity)
             Row(
               children: [
                 Expanded(
@@ -232,7 +239,7 @@ class _TreatManagementSheetState extends ConsumerState<_TreatManagementSheet> {
                       LengthLimitingTextInputFormatter(2),
                     ],
                     decoration: InputDecoration(
-                      hintText: l.treatCounterLoadedHint(kTreatCapacity),
+                      hintText: l.treatCounterLoadedHint(capacity),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -250,8 +257,58 @@ class _TreatManagementSheetState extends ConsumerState<_TreatManagementSheet> {
                     if (value != null && value >= 0) {
                       ref
                           .read(treatControlProvider)
-                          .setCount(value.clamp(0, kTreatCapacity));
+                          .setCount(value.clamp(0, capacity));
                       Navigator.pop(context);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: w.surfaceSunken,
+                    foregroundColor: w.ink,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(l.treatCounterSet),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Box capacity: boxes differ in size, so the owner sets it.
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _capacityController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
+                    decoration: InputDecoration(
+                      hintText: l.treatCounterCapacityHint(capacity),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton(
+                  onPressed: () {
+                    final value = int.tryParse(_capacityController.text);
+                    if (value != null && value >= kMinTreatCapacity) {
+                      // ignore: discarded_futures
+                      ref.read(treatControlProvider).setCapacity(value);
+                      _capacityController.clear();
+                      FocusScope.of(context).unfocus();
                     }
                   },
                   style: ElevatedButton.styleFrom(

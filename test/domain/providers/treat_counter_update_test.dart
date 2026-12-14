@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wimz_app/core/network/websocket_client.dart';
 import 'package:wimz_app/data/models/telemetry.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wimz_app/domain/providers/telemetry_provider.dart';
+import 'package:wimz_app/domain/providers/treat_capacity_provider.dart';
 
 /// B160 regression (2026-09-04): the home-screen treat chip stopped updating.
 /// Since B153 the chip rendered `treats_given`, which the robot only sends in
@@ -16,6 +18,8 @@ void main() {
   late TelemetryNotifier notifier;
 
   setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
     container = ProviderContainer();
     addTearDown(container.dispose);
     notifier = container.read(telemetryProvider.notifier);
@@ -106,7 +110,27 @@ void main() {
       type: 'status_update',
       data: {'treats_remaining': 50},
     ));
-    expect(remaining(), kTreatCapacity);
+    expect(remaining(), kDefaultTreatCapacity);
+  });
+
+  test('box capacity is settable: clamp and given-only derive follow it',
+      () async {
+    await container.read(treatCapacityProvider.notifier).setCapacity(33);
+    expect(container.read(treatCapacityProvider), 33);
+
+    // A robot still counting against 44 must not render "40/33".
+    notifier.debugHandleEvent(WsEvent(
+      type: 'status_update',
+      data: {'treats_remaining': 40},
+    ));
+    expect(remaining(), 33);
+
+    // Given-only frame derives against the 33-treat box.
+    notifier.debugHandleEvent(WsEvent(
+      type: 'treat_counter_ack',
+      data: {'treats_given': 3},
+    ));
+    expect(remaining(), 30);
   });
 
   test('a badly typed counter field does not drop the whole frame', () {

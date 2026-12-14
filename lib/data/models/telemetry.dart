@@ -10,11 +10,15 @@ part 'telemetry.g.dart';
 /// treatsRemainingProvider clamps them; never render a negative.
 const int kTreatCountUnknown = -9999;
 
-/// Carousel capacity — a HARD physical constant, never user-settable
-/// (Morgan, 2026-09-04): 4 wheels × 12 slots, minus one pass-through slot
-/// per wheel = 44 treat slots. The robot's `treat_capacity` field is ignored;
-/// the app never sends `capacity` on treat_counter_set.
-const int kTreatCapacity = 44;
+/// Treat box capacity when the owner has not set one for the robot: the
+/// original carousel, 4 wheels × 12 slots minus one pass-through slot per
+/// wheel = 44. Boxes differ (the current one holds 33), so the real figure
+/// is the per-robot setting in treatCapacityProvider (Morgan, 2026-12-14,
+/// replacing the fixed 44 of 2026-09-04). The robot's `treat_capacity`
+/// field is still not read; the app sends `capacity` on treat_counter_set.
+const int kDefaultTreatCapacity = 44;
+const int kMinTreatCapacity = 1;
+const int kMaxTreatCapacity = 99;
 
 /// Lenient int parse for robot/relay counter fields: int, num (37.0), or a
 /// numeric string. Never throws — a bad type must not drop the whole frame.

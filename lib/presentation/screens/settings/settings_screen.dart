@@ -15,8 +15,8 @@ import '../../../domain/providers/settings_provider.dart';
 import '../../../domain/providers/sounds_provider.dart';
 import '../../../domain/providers/push_to_talk_provider.dart';
 import '../../../domain/providers/quiet_hours_provider.dart';
-import '../../../data/models/telemetry.dart';
 import '../../../domain/providers/telemetry_provider.dart';
+import '../../../domain/providers/treat_capacity_provider.dart';
 import '../../../domain/providers/video_quality_provider.dart';
 import '../../../domain/providers/webrtc_provider.dart';
 import '../../../domain/providers/wifi_config_provider.dart';
@@ -834,17 +834,18 @@ class _RobotSoftwareTile extends ConsumerWidget {
   }
 }
 
-/// Treat counter display — treats remaining out of the fixed 44-slot
-/// carousel (B160: remaining is the single rendered figure).
+/// Treat counter display — treats remaining out of the robot's box
+/// capacity (B160: remaining is the single rendered figure).
 class _TreatsRemainingTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final remaining = ref.watch(treatsRemainingProvider);
+    final capacity = ref.watch(treatCapacityProvider);
     final l = context.l10n;
 
     final String display;
     if (remaining != null) {
-      display = l.settingsTreatsOfCapacity(remaining, kTreatCapacity);
+      display = l.settingsTreatsOfCapacity(remaining, capacity);
     } else {
       display = '\u2014';
     }

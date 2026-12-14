@@ -7,6 +7,7 @@ import '../../core/network/websocket_client.dart';
 import '../../core/utils/conn_trace.dart';
 import '../../data/models/telemetry.dart';
 import 'dog_profiles_provider.dart';
+import 'treat_capacity_provider.dart';
 
 /// Provider for current telemetry data
 final telemetryProvider =
@@ -260,10 +261,10 @@ class TelemetryNotifier extends StateNotifier<Telemetry> {
   /// Not every frame carries both fields — periodic status/battery frames
   /// carry treats_remaining, while treat_counter_ack / treats_* carry
   /// treats_given — so the display must follow whichever field the latest
-  /// frame has. A given-only frame derives remaining against the hard
-  /// [kTreatCapacity]; a remaining-only frame leaves given untouched (it
-  /// can't be derived after a partial load). `treat_capacity` is ignored:
-  /// the carousel is physically 44 slots.
+  /// frame has. A given-only frame derives remaining against the robot's
+  /// box capacity (treatCapacityProvider); a remaining-only frame leaves
+  /// given untouched (it can't be derived after a partial load). The
+  /// robot's `treat_capacity` is not read: the owner's setting is the size.
   void _applyTreatCounterFields(Map<String, dynamic> data, String source) {
     final given = asLenientInt(data['treats_given']);
     // `remaining` is the key on the robot's treat_dispensed event (and the
@@ -272,7 +273,8 @@ class TelemetryNotifier extends StateNotifier<Telemetry> {
         asLenientInt(data['remaining']) ??
         asLenientInt(data['treats_loaded']);
     if (given == null && remaining == null) return;
-    final nextRemaining = remaining ?? (kTreatCapacity - given!);
+    final nextRemaining =
+        remaining ?? (_ref.read(treatCapacityProvider) - given!);
     final nextGiven = given ?? state.treatsGiven;
     if (nextRemaining == state.treatsRemaining &&
         nextGiven == state.treatsGiven) {
@@ -458,14 +460,15 @@ final modeProvider = Provider<String>((ref) {
 });
 
 /// Provider for treats remaining count — the single figure the UI renders
-/// (chip "X/44", sheet, Settings tile). Returns null if the robot has never
+/// (chip "X/33", sheet, Settings tile). Returns null if the robot has never
 /// sent (or let us derive) the field — show "—" in UI. Clamped to
-/// [0, kTreatCapacity]: pre-8e8c91c firmware could send a raw negative, and a
-/// robot whose capacity drifted above 44 must not render "50/44".
+/// [0, box capacity]: pre-8e8c91c firmware could send a raw negative, and a
+/// robot whose own capacity is above the box must not render "50/33".
 final treatsRemainingProvider = Provider<int?>((ref) {
   final t = ref.watch(telemetryProvider);
+  final capacity = ref.watch(treatCapacityProvider);
   final raw = t.treatsRemaining;
   if (raw == kTreatCountUnknown) return null;
   if (raw < 0) return 0;
-  return raw > kTreatCapacity ? kTreatCapacity : raw;
+  return raw > capacity ? capacity : raw;
 });

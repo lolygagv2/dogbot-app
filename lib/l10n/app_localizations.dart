@@ -4820,6 +4820,12 @@ abstract class AppLocalizations {
   /// **'Treats loaded (max {capacity})'**
   String treatCounterLoadedHint(int capacity);
 
+  /// No description provided for @treatCounterCapacityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Box holds (now {capacity})'**
+  String treatCounterCapacityHint(int capacity);
+
   /// No description provided for @treatCounterSet.
   ///
   /// In en, this message translates to:
