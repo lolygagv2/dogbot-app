@@ -225,6 +225,9 @@ Future<void> showAttachmentViewer(
   String? clipUrl,
   String? authedImageUrl,
   Map<String, String>? imageHeaders,
+
+  /// Drawn along the bottom edge (caption / action), on the dark ground.
+  WidgetBuilder? footer,
 }) {
   Widget still(BuildContext ctx, {required bool poster}) {
     Widget note(String text) => poster
@@ -272,6 +275,8 @@ Future<void> showAttachmentViewer(
                 onPressed: () => Navigator.of(ctx).pop(),
               ),
             ),
+            if (footer != null)
+              Positioned(left: 16, right: 16, bottom: 16, child: footer(ctx)),
           ],
         ),
       ),

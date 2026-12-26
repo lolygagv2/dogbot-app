@@ -4409,6 +4409,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'The voice agent isn\'t available on this server yet';
 
   @override
+  String get settingsSectionAutoChecks => 'WIM-Z checks in by itself';
+
+  @override
+  String get autoChecksSgPhoto => 'Photo when Silent Guardian starts';
+
+  @override
+  String get autoChecksSoundAlerts => 'Alert me to unusual sounds';
+
+  @override
+  String get autoChecksHint =>
+      'Both are off until you turn them on. Photos are analyzed by Claude. Applies to all your dogs.';
+
+  @override
+  String autoChecksErrSave(String error) {
+    return 'Couldn\'t save: $error';
+  }
+
+  @override
+  String get alertStartSilentGuardian => 'Start Silent Guardian';
+
+  @override
+  String get alertStartingSilentGuardian => 'Starting Silent Guardian…';
+
+  @override
   String get quietHoursTitle => 'Quiet hours';
 
   @override

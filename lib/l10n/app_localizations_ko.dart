@@ -4261,6 +4261,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get talkUnsupported => '이 서버에서는 음성 에이전트를 아직 사용할 수 없습니다';
 
   @override
+  String get settingsSectionAutoChecks => 'WIM-Z가 스스로 확인';
+
+  @override
+  String get autoChecksSgPhoto => '사일런트 가디언 시작 시 사진 촬영';
+
+  @override
+  String get autoChecksSoundAlerts => '이상한 소리가 나면 알림';
+
+  @override
+  String get autoChecksHint =>
+      '직접 켜기 전까지는 둘 다 꺼져 있습니다. 사진은 Claude가 분석합니다. 모든 반려견에 적용됩니다.';
+
+  @override
+  String autoChecksErrSave(String error) {
+    return '저장하지 못했습니다: $error';
+  }
+
+  @override
+  String get alertStartSilentGuardian => '사일런트 가디언 시작';
+
+  @override
+  String get alertStartingSilentGuardian => '사일런트 가디언을 시작하는 중…';
+
+  @override
   String get quietHoursTitle => '방해 금지 시간';
 
   @override

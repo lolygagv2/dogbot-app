@@ -14,6 +14,7 @@ import '../../../domain/providers/paired_devices_provider.dart';
 import '../../../domain/providers/settings_provider.dart';
 import '../../../domain/providers/sounds_provider.dart';
 import '../../../domain/providers/push_to_talk_provider.dart';
+import '../../../domain/providers/auto_checks_provider.dart';
 import '../../../domain/providers/quiet_hours_provider.dart';
 import '../../../domain/providers/telemetry_provider.dart';
 import '../../../domain/providers/treat_capacity_provider.dart';
@@ -277,6 +278,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const InterventionLevelSection(),
           const SmartPlugTile(),
           const Divider(),
+
+          // What WIM-Z does without being asked (relay auto_checks). Cloud
+          // only: the relay takes the photo / sends the alert.
+          if (!isLocalMode) ...[
+            _SectionHeader(l.settingsSectionAutoChecks),
+            const _AutoChecksSection(),
+            const Divider(),
+          ],
 
           _SectionHeader(l.settingsSectionTraining),
           _DailyLimitTile(key: _dailyLimitKey, highlighted: _highlightDailyLimit),
@@ -564,6 +573,84 @@ class _QuietHoursTileState extends ConsumerState<_QuietHoursTile> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// "WIM-Z checks in by itself" — GET/PUT
+/// /api/dogs/{dog}/settings/auto_checks ({sg_photo, sound_alerts}), both off
+/// by default, shared by all the owner's dogs.
+class _AutoChecksSection extends ConsumerStatefulWidget {
+  const _AutoChecksSection();
+
+  @override
+  ConsumerState<_AutoChecksSection> createState() => _AutoChecksSectionState();
+}
+
+class _AutoChecksSectionState extends ConsumerState<_AutoChecksSection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final s = ref.read(autoChecksProvider);
+      if (!s.loading && !s.saving) ref.read(autoChecksProvider.notifier).load();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = ref.watch(autoChecksProvider);
+    final hasDog = ref.watch(selectedDogProvider) != null;
+    final n = ref.read(autoChecksProvider.notifier);
+    final canEdit = hasDog && s.loaded && !s.saving && !s.unsupported;
+
+    final String note;
+    if (!hasDog) {
+      note = l.aiErrNoDog;
+    } else if (s.unsupported) {
+      note = l.quietHoursUnsupported;
+    } else if (s.error != null) {
+      note = s.error!;
+    } else if (s.loading && !s.loaded) {
+      note = l.loading;
+    } else {
+      note = l.autoChecksHint;
+    }
+
+    Widget toggle(IconData icon, String title, bool value,
+            Future<void> Function(bool) onChanged) =>
+        SwitchListTile(
+          secondary: Icon(
+            icon,
+            color: value
+                ? Theme.of(context).colorScheme.primary
+                : context.wimz.inkMuted,
+          ),
+          title: Text(title),
+          value: value,
+          onChanged: canEdit ? onChanged : null,
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        toggle(Icons.photo_camera_outlined, l.autoChecksSgPhoto,
+            s.value.sgPhoto, n.setSgPhoto),
+        toggle(Icons.hearing, l.autoChecksSoundAlerts, s.value.soundAlerts,
+            n.setSoundAlerts),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
+          child: Text(
+            note,
+            style: TextStyle(
+              color: s.error != null ? context.wimz.ink : context.wimz.inkMuted,
+              fontSize: 12,
+            ),
+          ),
+        ),
       ],
     );
   }

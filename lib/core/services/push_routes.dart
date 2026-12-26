@@ -8,6 +8,10 @@
 /// - `dog_override_set` (Dog Identity v1, relay brief 2026-12-01 §6): an
 ///   assistant set a temporary dog override → Home, where the override
 ///   banner (with Cancel) sits under the dog picker.
+/// - `silent_guardian` / `sound_alert` (type `alert`, auto checks): WIM-Z
+///   checked in by itself. Data also carries `device_id, label, image_url,
+///   dog_visible`. Lands on the Notifications tab with the photo opened
+///   over it; `sound_alert` also offers Start Silent Guardian.
 /// Anything else lands on the Notifications tab; null when the payload
 /// isn't a relay push at all.
 String? pushRouteFor(Map<String, dynamic>? data) {
@@ -26,6 +30,9 @@ String? pushRouteFor(Map<String, dynamic>? data) {
 
 const String kPushKindTreatLimitRaised = 'treat_limit_raised';
 const String kPushKindDogOverrideSet = 'dog_override_set';
+const String kPushTypeAlert = 'alert';
+const String kPushKindSilentGuardian = 'silent_guardian';
+const String kPushKindSoundAlert = 'sound_alert';
 const String kHomeRoute = '/home';
 
 /// Settings screen with the Daily treat limit tile scrolled into view and

@@ -7778,6 +7778,48 @@ abstract class AppLocalizations {
   /// **'The voice agent isn\'t available on this server yet'**
   String get talkUnsupported;
 
+  /// No description provided for @settingsSectionAutoChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'WIM-Z checks in by itself'**
+  String get settingsSectionAutoChecks;
+
+  /// No description provided for @autoChecksSgPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo when Silent Guardian starts'**
+  String get autoChecksSgPhoto;
+
+  /// No description provided for @autoChecksSoundAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me to unusual sounds'**
+  String get autoChecksSoundAlerts;
+
+  /// No description provided for @autoChecksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both are off until you turn them on. Photos are analyzed by Claude. Applies to all your dogs.'**
+  String get autoChecksHint;
+
+  /// No description provided for @autoChecksErrSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save: {error}'**
+  String autoChecksErrSave(String error);
+
+  /// No description provided for @alertStartSilentGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Silent Guardian'**
+  String get alertStartSilentGuardian;
+
+  /// No description provided for @alertStartingSilentGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Silent Guardian…'**
+  String get alertStartingSilentGuardian;
+
   /// No description provided for @quietHoursTitle.
   ///
   /// In en, this message translates to:

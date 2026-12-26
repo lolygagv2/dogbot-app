@@ -10,8 +10,8 @@ import '../../theme/app_theme.dart';
 /// Shows foreground pushes as a banner above EVERY route (installed in the
 /// MaterialApp builder, so it also covers full-screen routes like the demo
 /// view). Carries the push's still, or the first frame of its clip.
-/// Tapping a banner with a still / clip opens it in the viewer ([onOpen], a
-/// dialog); otherwise tap or the close button dismisses. It never navigates.
+/// Tapping a banner with a still / clip (or a sound alert) opens it in the
+/// viewer ([onOpen], a dialog); otherwise tap or the close button dismisses. It never navigates.
 class PushBannerHost extends ConsumerStatefulWidget {
   final Widget child;
 
@@ -74,7 +74,7 @@ class _PushBannerHostState extends ConsumerState<PushBannerHost> {
                       onDismiss: _dismiss,
                       onTap: () {
                         _dismiss();
-                        if (push.hasMedia) widget.onOpen?.call(push);
+                        if (push.opensOnTap) widget.onOpen?.call(push);
                       },
                     ),
             ),

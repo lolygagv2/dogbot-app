@@ -17,7 +17,11 @@ import 'domain/providers/network_state_provider.dart';
 import 'domain/providers/notifications_provider.dart';
 import 'domain/providers/settings_provider.dart';
 import 'domain/providers/video_transport_provider.dart';
+import 'data/models/notification_event.dart' show attachmentBaseUrl;
+import 'domain/providers/device_provider.dart';
 import 'domain/providers/foreground_push_provider.dart';
+import 'domain/providers/l10n_provider.dart';
+import 'domain/providers/paired_devices_provider.dart';
 import 'domain/providers/mode_provider.dart';
 import 'domain/providers/push_provider.dart';
 import 'domain/providers/voice_commands_provider.dart';
@@ -884,19 +888,106 @@ class _WimzAppState extends ConsumerState<WimzApp> with WidgetsBindingObserver {
   }
 
   /// Full-screen viewer (a dialog, not a route) for a push's still / clip.
+  /// A sound alert also offers Start Silent Guardian (and, with no photo,
+  /// is just that prompt).
   void _openPushMedia(ForegroundPush push) {
     final ctx = _rootNavigatorKey.currentContext;
-    if (ctx == null || !push.hasMedia) return;
+    if (ctx == null || !push.opensOnTap) return;
     final token = ref.read(authProvider).token;
     connTrace('push-open-media',
-        'event=${push.eventId} image=${push.imageUrl != null} clip=${push.clipUrl != null}');
+        'kind=${push.kind} event=${push.eventId} image=${push.imageUrl != null} clip=${push.clipUrl != null}');
+
+    if (!push.hasMedia) {
+      showDialog<void>(
+        context: ctx,
+        builder: (d) => AlertDialog(
+          title: push.title.isEmpty ? null : Text(push.title),
+          content: Text(push.body.isNotEmpty ? push.body : (push.label ?? '')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(),
+              child: Text(d.l10n.close),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(d).pop();
+                _startGuardianFromAlert(push);
+              },
+              child: Text(d.l10n.alertStartSilentGuardian),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Alert pushes name no event, so there is no per-event photo endpoint:
+    // ask for the relay-hosted still with the JWT first (EventStill falls
+    // back to the bare URL). Never send the JWT to another host.
+    final image = push.imageUrl;
+    final relayHosted = image != null && image.startsWith(attachmentBaseUrl);
+    final authed = push.photoUrl ?? (relayHosted ? image : null);
+    final caption = push.label;
     showAttachmentViewer(
       ctx,
       imageUrl: push.imageUrl,
       clipUrl: push.clipUrl,
-      authedImageUrl: token == null ? null : push.photoUrl,
+      authedImageUrl: token == null ? null : authed,
       imageHeaders: token == null ? null : {'Authorization': 'Bearer $token'},
+      footer: (caption == null && !push.isSoundAlert)
+          ? null
+          : (v) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (caption != null)
+                    Text(
+                      caption,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: v.wimz.onVideo, fontSize: 15),
+                    ),
+                  if (push.isSoundAlert) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      icon: const Icon(Icons.shield_outlined),
+                      label: Text(v.l10n.alertStartSilentGuardian),
+                      onPressed: () {
+                        Navigator.of(v).pop();
+                        _startGuardianFromAlert(push);
+                      },
+                    ),
+                  ],
+                ],
+              ),
     );
+  }
+
+  /// "Start Silent Guardian" on a sound alert: on the robot that heard it
+  /// (when it is one of this account's), for the alert's dog.
+  Future<void> _startGuardianFromAlert(ForegroundPush push) async {
+    final device = push.deviceId;
+    if (device != null &&
+        device != ref.read(deviceIdProvider) &&
+        ref.read(pairedDevicesProvider).devices.any((d) => d.deviceId == device)) {
+      connTrace('alert-start-sg', 'switching robot → $device');
+      await ref.read(deviceIdProvider.notifier).setDeviceId(device);
+      if (!mounted) return;
+    }
+    connTrace('alert-start-sg', 'device=$device dog=${push.dogId}');
+    final navCtx = _rootNavigatorKey.currentContext;
+    final messenger = navCtx == null ? null : ScaffoldMessenger.maybeOf(navCtx);
+    await ref.read(modeStateProvider.notifier).setMode(
+          RobotMode.silentGuardian,
+          reason: 'sound_alert',
+          dogId: push.dogId,
+        );
+    if (!mounted) return;
+    final mode = ref.read(modeStateProvider);
+    final l = ref.read(l10nProvider);
+    messenger?.showSnackBar(SnackBar(
+      content: Text(mode.isChanging || mode.currentMode == RobotMode.silentGuardian
+          ? l.alertStartingSilentGuardian
+          : (mode.error ?? l.errNotConnectedToRobot)),
+    ));
   }
 
   @override

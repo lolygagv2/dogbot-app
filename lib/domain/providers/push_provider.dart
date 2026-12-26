@@ -146,7 +146,9 @@ class PushSync {
   /// Background / cold-start tap: hand the route to the shell.
   void _onTapped(RemoteMessage m) {
     final route = pushRouteFor(m.data);
-    connTrace('push-tap', 'kind=${m.data['kind']} type=${m.data['type']} → $route');
+    connTrace('push-tap',
+        'kind=${m.data['kind']} type=${m.data['type']} device=${m.data['device_id']} '
+            'image=${(m.data['image_url']?.toString() ?? '').isNotEmpty} → $route');
     if (route == null) return;
     // Media push: open its still / clip once the Events tab is up.
     final media = ForegroundPush.fromParts(
@@ -154,7 +156,7 @@ class PushSync {
       body: m.notification?.body,
       data: m.data,
     );
-    if (media != null && media.hasMedia) {
+    if (media != null && media.opensOnTap) {
       _ref.read(pushOpenMediaProvider.notifier).state = media;
     }
     _ref.read(pushNavigationTargetProvider.notifier).state = route;
@@ -173,6 +175,7 @@ class PushSync {
     );
     connTrace('push-foreground',
         'kind=${m.data['kind']} type=${m.data['type']} event=${m.data['event_id']} '
+            'device=${m.data['device_id']} label=${m.data['label']} '
             'image=${banner?.imageUrl != null} clip=${banner?.clipUrl != null} banner=${banner != null}');
     if (banner != null) {
       _ref.read(foregroundPushProvider.notifier).state = banner;
