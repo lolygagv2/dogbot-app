@@ -495,6 +495,8 @@ extension NotificationEventTypeL10n on NotificationEventType {
         return l.modelNotifTitleSgSummary;
       case NotificationEventType.missionDraft:
         return l.modelNotifTitleMissionDraft;
+      case NotificationEventType.music:
+        return l.notifMusic;
     }
   }
 }
@@ -729,3 +731,23 @@ String smartPlugDurationLabel(AppLocalizations l, int minutes) {
   if (rem == 0) return l.smartPlugHours(h);
   return l.smartPlugHoursMinutes(h, rem);
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// Durations in words ("1 min 20 s") and music feed rows
+// ─────────────────────────────────────────────────────────────────────────
+
+/// "45 s", "2 min", "1 min 20 s", "1 h 5 min" (seconds dropped past an hour).
+String durationWordsLabel(AppLocalizations l, int seconds) {
+  final s = seconds < 0 ? 0 : seconds;
+  if (s < 60) return l.durSeconds(s);
+  final m = s ~/ 60, rem = s % 60;
+  if (m < 60) return rem == 0 ? l.durMinutes(m) : l.durMinutesSeconds(m, rem);
+  return l.durHoursMinutes(m ~/ 60, m % 60);
+}
+
+/// Feed line of a finished music play: "Calming music, 1 min 20 s", or
+/// just "Calming music" when the row carries no duration.
+String musicPlayedLabel(AppLocalizations l, int? seconds) =>
+    seconds == null || seconds <= 0
+        ? l.notifMusic
+        : l.notifMusicPlayed(durationWordsLabel(l, seconds));

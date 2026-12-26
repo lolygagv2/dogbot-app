@@ -4902,4 +4902,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overrideBannerNoneActive => 'No override was active.';
+
+  @override
+  String get notifMusic => 'Calming music';
+
+  @override
+  String notifMusicPlayed(String duration) {
+    return 'Calming music, $duration';
+  }
+
+  @override
+  String durSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String durMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String durHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String demoSgKindMusicPlayed(String label, int count, int played) {
+    return '$label $count ($played played)';
+  }
 }

@@ -29,6 +29,9 @@ enum NotificationEventType {
   // AI Summit demo slice (2026-11-05): an assistant drafted a mission and
   // wants the owner's approve/decline (metadata.draft_id → missionDraftsProvider)
   missionDraft,
+  // Relay activity mirror (2026-12): one row per finished music play
+  // (`music` stop row). History only — the robot never pushes it.
+  music,
 }
 
 /// A notification event from the robot
@@ -175,5 +178,7 @@ String _getDefaultTitle(NotificationEventType type) {
       return 'Guardian Summary';
     case NotificationEventType.missionDraft:
       return 'Mission Approval';
+    case NotificationEventType.music:
+      return 'Calming music';
   }
 }

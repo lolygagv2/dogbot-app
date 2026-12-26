@@ -8564,6 +8564,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No override was active.'**
   String get overrideBannerNoneActive;
+
+  /// No description provided for @notifMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Calming music'**
+  String get notifMusic;
+
+  /// No description provided for @notifMusicPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Calming music, {duration}'**
+  String notifMusicPlayed(String duration);
+
+  /// No description provided for @durSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String durSeconds(int seconds);
+
+  /// No description provided for @durMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durMinutes(int minutes);
+
+  /// No description provided for @durMinutesSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String durMinutesSeconds(int minutes, int seconds);
+
+  /// No description provided for @durHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @demoSgKindMusicPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {count} ({played} played)'**
+  String demoSgKindMusicPlayed(String label, int count, int played);
 }
 
 class _AppLocalizationsDelegate

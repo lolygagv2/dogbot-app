@@ -2636,5 +2636,18 @@
   "whoAteItCantTell": "알 수 없음",
   "aiScopeIdentityLabel": "반려견 식별",
   "aiScopeIdentitySubtitle": "어느 반려견이 간식을 먹었는지 기록하고, 참고 사진을 저장하고, 반려견을 구분하는 메모를 남깁니다.",
-  "overrideBannerNoneActive": "적용 중인 임시 지정이 없었습니다."
+  "overrideBannerNoneActive": "적용 중인 임시 지정이 없었습니다.",
+  "notifMusic": "차분한 음악",
+  "notifMusicPlayed": "차분한 음악, {duration}",
+  "@notifMusicPlayed": {"placeholders": {"duration": {"type": "String"}}},
+  "durSeconds": "{seconds}초",
+  "@durSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "durMinutes": "{minutes}분",
+  "@durMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "durMinutesSeconds": "{minutes}분 {seconds}초",
+  "@durMinutesSeconds": {"placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}},
+  "durHoursMinutes": "{hours}시간 {minutes}분",
+  "@durHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "demoSgKindMusicPlayed": "{label} {count} ({played}회 재생)",
+  "@demoSgKindMusicPlayed": {"placeholders": {"label": {"type": "String"}, "count": {"type": "int"}, "played": {"type": "int"}}}
 }

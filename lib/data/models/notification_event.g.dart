@@ -58,4 +58,5 @@ const _$NotificationEventTypeEnumMap = {
   NotificationEventType.panicAlert: 'panic_alert',
   NotificationEventType.sgSummary: 'sg_summary',
   NotificationEventType.missionDraft: 'mission_draft',
+  NotificationEventType.music: 'music',
 };

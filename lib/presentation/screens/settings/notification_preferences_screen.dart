@@ -143,6 +143,8 @@ class _ChannelRow extends StatelessWidget {
         return l.notifPrefsSgSummary;
       case NotificationEventType.missionDraft:
         return l.notifPrefsMissionDraft;
+      case NotificationEventType.music:
+        return l.notifMusic;
     }
   }
 
@@ -178,6 +180,8 @@ class _ChannelRow extends StatelessWidget {
         return Icons.shield_outlined;
       case NotificationEventType.missionDraft:
         return Icons.fact_check_outlined;
+      case NotificationEventType.music:
+        return Icons.music_note;
     }
   }
 

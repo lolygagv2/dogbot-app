@@ -303,8 +303,10 @@ void main() {
       expect(attachmentImageUrl({'data': {}}), isNull);
     });
 
-    test('missionDraft type is appended last (never reorder)', () {
-      expect(NotificationEventType.values.last, NotificationEventType.missionDraft);
+    test('new types are appended last (never reorder)', () {
+      final v = NotificationEventType.values;
+      expect(v[v.length - 2], NotificationEventType.missionDraft);
+      expect(v.last, NotificationEventType.music);
     });
   });
 }

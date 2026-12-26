@@ -14,6 +14,7 @@ import '../../data/models/dog_identity.dart';
 import '../../data/models/event_media.dart';
 import '../../data/models/notification_event.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/model_labels.dart';
 import 'auth_provider.dart';
 import 'connection_provider.dart';
 import 'dog_profiles_provider.dart';
@@ -107,6 +108,65 @@ NotificationEvent withEventMedia(
         subtitle: l.notifSettledAfter((m.settleS! / 60).ceil()));
   }
   return out;
+}
+
+/// One relay `music` activity row (`payload {action, track}`), read
+/// leniently: the action and the play length may sit in the payload, its
+/// nested `data`, or at the row's top level.
+class MusicFeedRow {
+  final String? action;
+  final int? durationS;
+
+  /// Display name of the track; never a file path. Null when the row names
+  /// no track.
+  final String? trackName;
+
+  const MusicFeedRow({this.action, this.durationS, this.trackName});
+
+  /// A finished play. A row with no action counts only when it has a length.
+  bool get isStop => switch (action) {
+        'stop' || 'stopped' || 'end' || 'ended' || 'finished' => true,
+        null => (durationS ?? 0) > 0,
+        _ => false,
+      };
+
+  static MusicFeedRow fromActivity(
+      Map<String, dynamic> row, Map<String, dynamic> payload) {
+    final data = payload['data'] is Map
+        ? (payload['data'] as Map).cast<String, dynamic>()
+        : const <String, dynamic>{};
+    dynamic first(List<String> keys) {
+      for (final m in [payload, data, row]) {
+        for (final k in keys) {
+          if (m[k] != null) return m[k];
+        }
+      }
+      return null;
+    }
+
+    final d = first(const ['duration_s', 'duration_sec', 'duration', 'played_s']);
+    final seconds = d is num ? d.round() : double.tryParse('$d')?.round();
+    final action = first(const ['action'])?.toString().toLowerCase();
+    return MusicFeedRow(
+      action: (action == null || action.isEmpty) ? null : action,
+      durationS: seconds,
+      trackName: musicTrackDisplayName(first(const ['track_label', 'track'])),
+    );
+  }
+}
+
+/// Track name fit to show: the last path segment without its extension,
+/// separators turned into spaces ("/home/x/song_calm_01.mp3" → "Song calm
+/// 01"). Null for an empty name.
+String? musicTrackDisplayName(dynamic raw) {
+  var s = raw?.toString().trim() ?? '';
+  if (s.isEmpty) return null;
+  s = s.split(RegExp(r'[/\\]')).lastWhere((p) => p.trim().isNotEmpty,
+      orElse: () => '');
+  s = s.replaceFirst(RegExp(r'\.[A-Za-z0-9]{2,4}$'), '');
+  s = s.replaceAll(RegExp(r'[_\-]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (s.isEmpty) return null;
+  return '${s[0].toUpperCase()}${s.substring(1)}';
 }
 
 /// Feed row metadata key: absolute URL of the event's authenticated still.
@@ -614,6 +674,7 @@ class NotificationsNotifier extends StateNotifier<List<NotificationEvent>> {
       NotificationEventType.panicAlert => _l.notifPanicAlert,
       NotificationEventType.sgSummary => _l.notifGuardianSummary,
       NotificationEventType.missionDraft => _l.notifMissionDraft,
+      NotificationEventType.music => _l.notifMusic,
     };
   }
 
@@ -960,6 +1021,16 @@ class NotificationsNotifier extends StateNotifier<List<NotificationEvent>> {
         subtitle = payload['reason'] as String? ??
             payload['details'] as String? ??
             payload['message'] as String?;
+        break;
+      // Relay activity mirror of music rows: {action: start|stop, track}.
+      // One line per finished play; start rows (and anything that is not a
+      // stop) are hidden.
+      case 'music':
+        final play = MusicFeedRow.fromActivity(event, payload);
+        if (!play.isStop) return null;
+        mapped = NotificationEventType.music;
+        title = musicPlayedLabel(_l, play.durationS);
+        subtitle = play.trackName;
         break;
       case 'mission_started':
         mapped = NotificationEventType.missionStarted;

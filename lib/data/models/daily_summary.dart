@@ -139,6 +139,11 @@ class DailyStats {
   final int missionsSuccess;
   final int missionsFail;
   final Map<String, int> interventionsByKind;
+
+  /// Interventions on which the robot actually played music (relay
+  /// `totals.music_used`). Null until the relay reports it; until then
+  /// `interventionsByKind['music']` only means the robot reached level 4.
+  final int? musicUsed;
   // Relay time_to_settle
   final int? settleMedianS;
   final int? settleMaxS; // longest time to settle
@@ -167,6 +172,7 @@ class DailyStats {
     this.missionsSuccess = 0,
     this.missionsFail = 0,
     this.interventionsByKind = const {},
+    this.musicUsed,
     this.settleMedianS,
     this.settleMaxS,
     this.settleN = 0,
@@ -210,6 +216,8 @@ class DailyStats {
       missionsSuccess: success,
       missionsFail: fail,
       interventionsByKind: byKind,
+      musicUsed: _in(totals['music_used']) ??
+          _in(totals['interventions_music_used']),
       settleMedianS: _in(settle['median_s']),
       settleMaxS: _in(settle['max_s']),
       settleN: _i(settle['n']),

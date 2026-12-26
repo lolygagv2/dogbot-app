@@ -103,7 +103,13 @@ class DemoGuardianPanel extends ConsumerWidget {
               Text(
                 [
                   for (final e in stats.interventionsByKind.entries)
-                    if (e.value > 0) '${kindLabel(l, e.key)} ${e.value}',
+                    if (e.value > 0)
+                      // Kind music counts level-4 steps; the relay's
+                      // music-used count says how many really played music.
+                      e.key == 'music' && stats.musicUsed != null
+                          ? l.demoSgKindMusicPlayed(
+                              kindLabel(l, e.key), e.value, stats.musicUsed!)
+                          : '${kindLabel(l, e.key)} ${e.value}',
                 ].join(' · '),
                 style: TextStyle(fontSize: 11, color: w.inkMuted),
                 maxLines: 2,

@@ -4747,4 +4747,37 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get overrideBannerNoneActive => '적용 중인 임시 지정이 없었습니다.';
+
+  @override
+  String get notifMusic => '차분한 음악';
+
+  @override
+  String notifMusicPlayed(String duration) {
+    return '차분한 음악, $duration';
+  }
+
+  @override
+  String durSeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String durMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String durMinutesSeconds(int minutes, int seconds) {
+    return '$minutes분 $seconds초';
+  }
+
+  @override
+  String durHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String demoSgKindMusicPlayed(String label, int count, int played) {
+    return '$label $count ($played회 재생)';
+  }
 }

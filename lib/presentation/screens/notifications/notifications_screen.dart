@@ -509,6 +509,7 @@ class _NotificationTile extends ConsumerWidget {
       NotificationEventType.panicAlert => Icons.crisis_alert,
       NotificationEventType.sgSummary => Icons.shield_outlined,
       NotificationEventType.missionDraft => Icons.fact_check_outlined,
+      NotificationEventType.music => Icons.music_note,
     };
   }
 
@@ -536,6 +537,7 @@ class _NotificationTile extends ConsumerWidget {
       NotificationEventType.panicAlert => cs.error,
       NotificationEventType.sgSummary => w.ink,
       NotificationEventType.missionDraft => w.ink,
+      NotificationEventType.music => w.inkMuted,
     };
   }
 

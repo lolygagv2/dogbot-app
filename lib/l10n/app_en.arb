@@ -2755,5 +2755,18 @@
   "whoAteItCantTell": "Can't tell",
   "aiScopeIdentityLabel": "Dog identity",
   "aiScopeIdentitySubtitle": "Record which dog ate each treat, save reference photos, and keep notes on telling your dogs apart.",
-  "overrideBannerNoneActive": "No override was active."
+  "overrideBannerNoneActive": "No override was active.",
+  "notifMusic": "Calming music",
+  "notifMusicPlayed": "Calming music, {duration}",
+  "@notifMusicPlayed": {"placeholders": {"duration": {"type": "String"}}},
+  "durSeconds": "{seconds} s",
+  "@durSeconds": {"placeholders": {"seconds": {"type": "int"}}},
+  "durMinutes": "{minutes} min",
+  "@durMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "durMinutesSeconds": "{minutes} min {seconds} s",
+  "@durMinutesSeconds": {"placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}},
+  "durHoursMinutes": "{hours} h {minutes} min",
+  "@durHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "demoSgKindMusicPlayed": "{label} {count} ({played} played)",
+  "@demoSgKindMusicPlayed": {"placeholders": {"label": {"type": "String"}, "count": {"type": "int"}, "played": {"type": "int"}}}
 }
