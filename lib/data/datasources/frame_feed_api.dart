@@ -48,7 +48,12 @@ class FrameFeedApi {
         ),
       );
       final data = r.data;
-      if (data is Map && data['refused'] == true) {
+      // A refusal is normally a 4xx with `detail.refused` / `detail.reason`
+      // (the catch below); also honoured on a 2xx, top level or `detail`.
+      final detail = data is Map ? data['detail'] : null;
+      if (data is Map &&
+          (data['refused'] == true ||
+              (detail is Map && detail['refused'] == true))) {
         final reason = DogIdentityApi.refusalReason(data);
         connTrace('frame-feed', 'POST $path refused: $reason');
         throw FrameFeedRefusal(reason, reason ?? 'refused');

@@ -122,6 +122,56 @@ void main() {
     });
   });
 
+  group('refusals are read from detail.refused / detail.reason', () {
+    FrameFeedApi refusing(int status, Map<String, dynamic> body) {
+      final dio = Dio(BaseOptions(baseUrl: 'https://relay.test'));
+      dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+        final r = Response(requestOptions: o, statusCode: status, data: body);
+        if (status >= 400) {
+          h.reject(DioException(
+              requestOptions: o,
+              response: r,
+              type: DioExceptionType.badResponse));
+        } else {
+          h.resolve(r);
+        }
+      }));
+      return FrameFeedApi(dio);
+    }
+
+    Map<String, dynamic> detail(String reason) => {
+          'detail': {'code': reason, 'refused': true, 'reason': reason},
+        };
+
+    test('4xx error body, both calls', () async {
+      await expectLater(
+          refusing(409, detail('robot_offline'))
+              .setEnabled('jwt', true, deviceId: 'd'),
+          throwsA(isA<FrameFeedRefusal>()
+              .having((e) => e.reason, 'reason', 'robot_offline')));
+      for (final reason in [
+        'robot_offline',
+        'robot_timeout',
+        'feature_disabled',
+        'rate_limited',
+        'invalid_tag_text',
+      ]) {
+        await expectLater(
+            refusing(429, detail(reason)).tagBurst('jwt', 'spin', deviceId: 'd'),
+            throwsA(isA<FrameFeedRefusal>()
+                .having((e) => e.reason, 'reason', reason)));
+      }
+    });
+
+    test('a 200 carrying a refusal is never read as "0 frames"', () async {
+      await expectLater(
+          refusing(200, detail('rate_limited'))
+              .tagBurst('jwt', 'spin', deviceId: 'd'),
+          throwsA(isA<FrameFeedRefusal>()
+              .having((e) => e.reason, 'reason', 'rate_limited')));
+    });
+  });
+
   group('APP1 status fields', () {
     test('absent means false / 0', () {
       final s = DogIdentityStatus.tryParse(statusFixture())!.frameFeed;
