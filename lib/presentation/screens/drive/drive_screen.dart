@@ -8,6 +8,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../domain/providers/frame_feed_provider.dart';
+import '../../widgets/frame_feed/record_trick_sheet.dart';
 import '../../../core/services/foreground_session_service.dart';
 import '../../../data/models/night_mode_state.dart';
 import '../../../domain/providers/coach_provider.dart';
@@ -284,6 +286,8 @@ class _DriveScreenState extends ConsumerState<DriveScreen> {
                 duration: const Duration(milliseconds: 200),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    final canRecordTrick =
+                        ref.watch(frameFeedCanRecordProvider);
                     // Center controls - treat, center, PTT mic
                     final centerControls = Column(
                       mainAxisSize: MainAxisSize.min,
@@ -313,6 +317,16 @@ class _DriveScreenState extends ConsumerState<DriveScreen> {
                               label: context.l10n.driveCenter,
                               onTap: () => ref.read(servoControlProvider.notifier).center(),
                             ),
+                            // Frame Feed v1: only while frame_feed_available
+                            // and frame_feed_enabled.
+                            if (canRecordTrick) ...[
+                              const SizedBox(width: 12),
+                              _OverlayButton(
+                                icon: Icons.fiber_smart_record_outlined,
+                                label: context.l10n.recordTrickButton,
+                                onTap: () => showRecordTrickSheet(context),
+                              ),
+                            ],
                           ],
                         ),
                       ],
@@ -325,7 +339,7 @@ class _DriveScreenState extends ConsumerState<DriveScreen> {
                     // fixed-portrait, so reflow to two tiers instead of
                     // demanding rotation: center cluster on top, joystick and
                     // camera D-pad side by side below (296px — fits any phone).
-                    if (constraints.maxWidth < 536) {
+                    if (constraints.maxWidth < (canRecordTrick ? 646 : 536)) {
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [

@@ -4285,6 +4285,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get alertStartingSilentGuardian => '사일런트 가디언을 시작하는 중…';
 
   @override
+  String get frameFeedTitle => 'WIM-Z 학습 돕기';
+
+  @override
+  String get frameFeedSubtitle => '반려견 부분만 잘라낸 사진을 저장하고 WIM-Z로 보내 인식 성능을 높입니다.';
+
+  @override
+  String frameFeedCounts(int saved, int sent) {
+    return '오늘 $saved장 저장, $sent장 전송';
+  }
+
+  @override
+  String get frameFeedOffline => '로봇이 오프라인입니다. 다시 연결되면 시도해 주세요.';
+
+  @override
+  String get recordTrickButton => '트릭 녹화';
+
+  @override
+  String get recordTrickTitle => '트릭 녹화하기';
+
+  @override
+  String get recordTrickFieldLabel => '트릭 이름';
+
+  @override
+  String get recordTrickFieldHint => '예: 돌아';
+
+  @override
+  String get recordTrickRecord => '6초 녹화';
+
+  @override
+  String get recordTrickRecording => '녹화 중... 지금 트릭을 시켜 주세요';
+
+  @override
+  String recordTrickSaved(int count, String name) {
+    return '\"$name\" 사진 $count장을 저장했습니다';
+  }
+
+  @override
+  String get recordTrickNoDog => '반려견이 보이지 않습니다. 다시 시도해 주세요.';
+
+  @override
+  String get recordTrickRateLimited => '몇 초 기다린 후 다시 시도해 주세요.';
+
+  @override
+  String get recordTrickInvalid => '1~40자의 이름을 사용해 주세요.';
+
+  @override
   String get quietHoursTitle => '방해 금지 시간';
 
   @override

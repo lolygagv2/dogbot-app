@@ -7820,6 +7820,90 @@ abstract class AppLocalizations {
   /// **'Starting Silent Guardian…'**
   String get alertStartingSilentGuardian;
 
+  /// No description provided for @frameFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help WIM-Z learn'**
+  String get frameFeedTitle;
+
+  /// No description provided for @frameFeedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves cropped pictures of your dog and sends them to WIM-Z to improve recognition.'**
+  String get frameFeedSubtitle;
+
+  /// No description provided for @frameFeedCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} saved today, {sent} sent'**
+  String frameFeedCounts(int saved, int sent);
+
+  /// No description provided for @frameFeedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The robot is offline. Try again when it is back.'**
+  String get frameFeedOffline;
+
+  /// No description provided for @recordTrickButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Record trick'**
+  String get recordTrickButton;
+
+  /// No description provided for @recordTrickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a trick'**
+  String get recordTrickTitle;
+
+  /// No description provided for @recordTrickFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trick name'**
+  String get recordTrickFieldLabel;
+
+  /// No description provided for @recordTrickFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: spin'**
+  String get recordTrickFieldHint;
+
+  /// No description provided for @recordTrickRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record 6 seconds'**
+  String get recordTrickRecord;
+
+  /// No description provided for @recordTrickRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording... ask for the trick now'**
+  String get recordTrickRecording;
+
+  /// No description provided for @recordTrickSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count} pictures of \"{name}\"'**
+  String recordTrickSaved(int count, String name);
+
+  /// No description provided for @recordTrickNoDog.
+  ///
+  /// In en, this message translates to:
+  /// **'No dog in view. Try again.'**
+  String get recordTrickNoDog;
+
+  /// No description provided for @recordTrickRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a few seconds and try again.'**
+  String get recordTrickRateLimited;
+
+  /// No description provided for @recordTrickInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a name of 1 to 40 characters.'**
+  String get recordTrickInvalid;
+
   /// No description provided for @quietHoursTitle.
   ///
   /// In en, this message translates to:

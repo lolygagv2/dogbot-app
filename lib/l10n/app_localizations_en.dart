@@ -4433,6 +4433,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertStartingSilentGuardian => 'Starting Silent Guardian…';
 
   @override
+  String get frameFeedTitle => 'Help WIM-Z learn';
+
+  @override
+  String get frameFeedSubtitle =>
+      'Saves cropped pictures of your dog and sends them to WIM-Z to improve recognition.';
+
+  @override
+  String frameFeedCounts(int saved, int sent) {
+    return '$saved saved today, $sent sent';
+  }
+
+  @override
+  String get frameFeedOffline =>
+      'The robot is offline. Try again when it is back.';
+
+  @override
+  String get recordTrickButton => 'Record trick';
+
+  @override
+  String get recordTrickTitle => 'Record a trick';
+
+  @override
+  String get recordTrickFieldLabel => 'Trick name';
+
+  @override
+  String get recordTrickFieldHint => 'Example: spin';
+
+  @override
+  String get recordTrickRecord => 'Record 6 seconds';
+
+  @override
+  String get recordTrickRecording => 'Recording... ask for the trick now';
+
+  @override
+  String recordTrickSaved(int count, String name) {
+    return 'Saved $count pictures of \"$name\"';
+  }
+
+  @override
+  String get recordTrickNoDog => 'No dog in view. Try again.';
+
+  @override
+  String get recordTrickRateLimited => 'Wait a few seconds and try again.';
+
+  @override
+  String get recordTrickInvalid => 'Use a name of 1 to 40 characters.';
+
+  @override
   String get quietHoursTitle => 'Quiet hours';
 
   @override

@@ -5,6 +5,8 @@
 /// value is treated as absent, never thrown on.
 library;
 
+import 'frame_feed.dart';
+
 String? _str(dynamic v) {
   if (v == null) return null;
   final s = v.toString();
@@ -59,6 +61,9 @@ class DogIdentityStatus {
   /// treated as absent (null).
   final String? activeDogSource;
 
+  /// Frame Feed v1 (F5) fields of the same status payload.
+  final FrameFeedStatus frameFeed;
+
   const DogIdentityStatus({
     this.enabled = false,
     this.overrideId,
@@ -68,6 +73,7 @@ class DogIdentityStatus {
     this.overrideReason,
     this.activeDogId,
     this.activeDogSource,
+    this.frameFeed = const FrameFeedStatus(),
   });
 
   static DogIdentityStatus? tryParse(dynamic j) {
@@ -82,6 +88,7 @@ class DogIdentityStatus {
       overrideReason: _str(j['override_reason']),
       activeDogId: _str(j['active_dog_id']),
       activeDogSource: kActiveDogSources.contains(source) ? source : null,
+      frameFeed: FrameFeedStatus.parse(j),
     );
   }
 
@@ -104,7 +111,7 @@ class DogIdentityStatus {
   @override
   String toString() => 'identity=${enabled ? 'on' : 'off'} '
       'override=$overrideDogId until=${overrideExpiresAt?.toIso8601String()} '
-      'active=$activeDogId/$activeDogSource';
+      'active=$activeDogId/$activeDogSource $frameFeed';
 }
 
 /// The 7 fields every read path adds to a treat event (C5).

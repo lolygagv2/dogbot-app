@@ -15,6 +15,7 @@ import '../../../domain/providers/settings_provider.dart';
 import '../../../domain/providers/sounds_provider.dart';
 import '../../../domain/providers/push_to_talk_provider.dart';
 import '../../../domain/providers/auto_checks_provider.dart';
+import '../../widgets/frame_feed/frame_feed_settings_row.dart';
 import '../../../domain/providers/quiet_hours_provider.dart';
 import '../../../domain/providers/telemetry_provider.dart';
 import '../../../domain/providers/treat_capacity_provider.dart';
@@ -284,6 +285,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (!isLocalMode) ...[
             _SectionHeader(l.settingsSectionAutoChecks),
             const _AutoChecksSection(),
+            // Frame Feed v1: hidden unless frame_feed_available.
+            const FrameFeedSettingsRow(),
             const Divider(),
           ],
 

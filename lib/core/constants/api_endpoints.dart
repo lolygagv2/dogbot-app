@@ -204,6 +204,12 @@ class ApiEndpoints {
   static String eventAttribution(String eventId) =>
       '/api/events/$eventId/attribution';
   static const String overrideClear = '/api/override/clear';
+
+  // Frame Feed v1 (shared contract 1.0, F8). Bodies as in the contract; the
+  // relay addresses the robot the app is controlling. The flag and counters
+  // are on [dogStatus].
+  static const String frameFeedEnabled = '/api/frame-feed/enabled';
+  static const String frameFeedTagBurst = '/api/frame-feed/tag-burst';
 }
 
 /// LED pattern names
