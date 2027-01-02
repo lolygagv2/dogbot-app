@@ -7,7 +7,7 @@ The interactive demo that opens from the app's login screen ("Try the 3D demo") 
 ```bash
 cd simulator
 npm install
-npm run dev          # http://127.0.0.1:5173
+npm run dev          # http://localhost:5173 (also from Windows when run in WSL)
 npm test             # simulation tests, no browser needed
 npm run build        # typecheck, then write ../assets/simulator (what the app ships)
 ```
