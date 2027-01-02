@@ -87,7 +87,7 @@ export class Simulation {
       case 'set_mode': { const m = String(p.mode) as Mode; if (!['manual', 'silent_guardian', 'coach', 'idle', 'patrol'].includes(m)) return no('unknown_mode'); this.setMode(m); return { ok: true }; }
       case 'audio': case 'audio_toggle': this.music = type === 'audio' ? true : !this.music; return { ok: true };
       case 'audio_stop': this.music = false; return { ok: true };
-      case 'ptt_play': case 'play_voice': this.talking = 1.6; this.bus.emit('sound', { name: 'voice' }); this.hear(); return { ok: true };
+      case 'ptt_play': case 'play_voice': this.talking = 3.1; this.bus.emit('sound', { name: 'talk' }); this.hear(); return { ok: true };
       case 'set_night_mode_override': r.night = (['auto', 'on', 'off'] as const).find((m) => m === (p.override ?? p.mode)) ?? 'auto'; return { ok: true };
       case 'take_photo': { const d = this.inView().map((q) => q.p.name); this.bus.emit('sound', { name: 'shutter' }); this.bus.emit('photo', { dogs: d }); return { ok: true }; }
       default: return no('unknown_command');

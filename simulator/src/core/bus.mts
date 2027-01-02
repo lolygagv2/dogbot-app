@@ -33,7 +33,7 @@ export interface SimEvents {
 export type NoticeIcon = 'bell' | 'paw' | 'shield' | 'battery' | 'moon' | 'chart' | 'bolt' | 'camera';
 export type Cue = 'sit' | 'laydown' | 'spin' | 'speak' | 'come' | 'quiet' | 'good';
 export type Mode = 'manual' | 'silent_guardian' | 'coach' | 'idle' | 'patrol';
-export type Sound = 'doorbell' | 'knock' | 'door' | 'thunder' | 'chime' | 'creak' | 'clock' | 'squeak' | 'music' | 'voice' | 'dock' | 'dispense' | 'land' | 'munch' | 'servo' | 'tap' | 'success' | 'shutter' | 'howl' | 'page';
+export type Sound = 'doorbell' | 'knock' | 'door' | 'thunder' | 'chime' | 'creak' | 'clock' | 'squeak' | 'music' | 'voice' | 'talk' | 'dock' | 'dispense' | 'land' | 'munch' | 'servo' | 'tap' | 'success' | 'shutter' | 'howl' | 'page';
 
 type Fn<K extends keyof SimEvents> = (e: SimEvents[K]) => void;
 export class Bus {

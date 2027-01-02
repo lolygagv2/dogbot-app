@@ -53,7 +53,7 @@ Inside the page each part can be replaced alone:
 | Need a login, robot or subscription | `/simulator` is a public route | Route list in `lib/app.dart` |
 | Change user or robot data | Separate container; nothing saved by the page; saved settings compared before and after | `sim_robot_link_test.dart` |
 | Send real notifications | Notifications are drawn inside the page | `isolation.test.mts` |
-| Use the microphone | "Talk" plays a made-up voice; no permission is requested | `isolation.test.mts` |
+| Use the microphone | "Talk" plays a recorded greeting; no permission is requested | `isolation.test.mts` |
 
 ## What is real, planned and simulated
 

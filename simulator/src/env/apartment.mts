@@ -129,7 +129,7 @@ export const APARTMENT: EnvConfig = {
       stage(s) { const t = D(s, 'teddy'), b = D(s, 'bezik'), e = D(s, 'elsa'); for (const d of s.dogs) d.auto = false; s.robot.aim(0, 0); const p = s.spot(2.8, 18); t.put(p.x, p.z, 1, 'lie'); const q = s.spot(3.1, -18); e.put(q.x, q.z, 2, 'sit'); nap(b, 'sofaR'); },
       *run(s) {
         const t = D(s, 'teddy'), e = D(s, 'elsa'); s.selected = 'teddy'; s.rewardTo('teddy'); s.obey = () => true;
-        yield* s.task({ key: 'g.talk', hint: 'talk' }, s.once('command', (x: { type: string }) => x.type === 'ptt_play')); for (const d of [t, e]) { d.posture = 'stand'; d.ears = 1; d.gaze = 'robot'; d.tilt = 0.4; d.wag = 0.8; } yield 1.3; t.tilt = e.tilt = 0;
+        yield* s.task({ key: 'g.talk', hint: 'talk' }, s.once('command', (x: { type: string }) => x.type === 'ptt_play')); for (const d of [t, e]) { d.posture = 'stand'; d.ears = 1; d.gaze = 'robot'; d.tilt = 0.4; d.wag = 0.8; } yield 3; t.tilt = e.tilt = 0;
         yield* s.task({ key: 'g.call', p: { dog: 'Teddy' }, hint: 'call' }, s.once('trick', (x: { dog: string; ok: boolean }) => x.dog === 'teddy' && x.ok));
         yield* s.task({ key: 'g.treat', p: { dog: 'Teddy' }, hint: 'treat' }, s.once('treat.eaten')); s.selected = null;
       },

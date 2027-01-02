@@ -19,7 +19,7 @@ Status on 2 January 2027, branch `feature/simulator`. **Not yet run on a phone o
 
 | Check | Result |
 |---|---|
-| Simulation tests (`npm test`) | 103 passed. Both guided demos finish with 12 random seeds each; Silent Guardian checked with 40 |
+| Simulation tests (`npm test`) | 105 passed. Both guided demos finish with 12 random seeds each; Silent Guardian checked with 40 |
 | App tests (`flutter test`) | 243 passed, 2 skipped (they were skipped before this work) |
 | `flutter analyze` on the new code | No issues |
 | Both whole demos by touch, built files, Chromium, English | Passed, no outside requests, no errors |
@@ -46,6 +46,6 @@ Frame rate was **not** measured: this computer draws browser graphics without a 
 - Furniture and decoration are ready-made CC0 models, not original designs ([list](simulator/ASSET_LICENSES.md)). The buildings, robot and dogs are original. The apartment's lounge chair resembles a well-known design; consider swapping it before advertising with it.
 - The robot is modelled from the app's pictures and measurements, not from CAD files.
 - Dogs are fully animated by code. They look good at robot height, but close-up fur is made of layers and can look grainy on the low setting.
-- Sounds are synthesised. Recorded dog sounds would be more lifelike.
-- "Talk" does not use the microphone; WIM-Z plays a made-up voice.
+- Dogs, WIM-Z's voice and the music are recordings; other effects are synthesised. WIM-Z speaks English in the Korean version too. The rights to the three music tracks must be confirmed before release.
+- "Talk" does not use the microphone; WIM-Z plays a recorded greeting.
 - Usage events reach the app but are not sent to any analytics service.

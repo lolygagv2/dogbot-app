@@ -121,6 +121,8 @@ class SimulatorAssetServer {
         return 'image/webp';
       case 'png':
         return 'image/png';
+      case 'mp3':
+        return 'audio/mpeg';
       case 'mp4':
         return 'video/mp4';
       case 'glb':
