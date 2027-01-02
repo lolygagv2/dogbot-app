@@ -284,7 +284,7 @@ def dustsheet(x, y, w, d, h, seed=0, back=0.):
 
 
 dustsheet(-6.1, 1.1, 1.3, 1.1, .55, 1, .45); dustsheet(-12.0, 4.9, 1.1, 1.0, .8, 5)
-for a in ((-5.12, 4.9, 1.9, '-x'), (-12.0, 5.98, 1.9, '-y')): sconce(*a, 14)
+for a in ((-5.12, 4.9, 1.9, '-x'), (-12.0, 5.98, 1.9, '-y')): sconce(*a, 28)
 
 # ------------------------------------------------ library
 def shelves(x, y, w, axis, face, h=2.95, d=.36):
@@ -309,8 +309,8 @@ shelves(-10.9, 6.42, 3.3, 'x', 1)
 o = box('rug', (-9.0, 10.3, .007), (3.4, 4.3, .014), RUG, .005, 1); fit_uv(o, '+z')
 prop('WoodenTable_01', (-9.0, 10.9, 0), 90, tris=2520, scale=1.0)
 prop('ArmChair_01', (-10.9, 9.1, 0), 125, tris=3919); prop('Rockingchair_01', (-7.0, 12.1, 0), -35, tris=2940); prop('book_encyclopedia_set_01', (-9.2, 10.95, .80), 30, tris=1260, scale=1.0); prop('vintage_oil_lamp', (-8.7, 10.7, .80), 0, tris=1540)
-lamp(-8.7, 10.7, 1.18, (1, .58, .28), 40, .06, flicker=.15)
-for a in ((-5.12, 10.4, 1.9, '-x'), (-12.88, 7.1, 1.9, '+x')): sconce(*a, 18)
+lamp(-8.7, 10.7, 1.18, (1, .58, .28), 95, .06, flicker=.15)
+for a in ((-5.12, 10.4, 1.9, '-x'), (-12.88, 7.1, 1.9, '+x'), (-12.88, 12.0, 1.9, '+x')): sconce(*a, 30)
 prop('gothic_coffee_table', (-11.7, 10.2, 0), 90, tris=2100, scale=.8)
 # ------------------------------------------------ study
 fireplace(0, 10.2, '+y', 40); frame_pic(0, 10.35, 2.3, 1.1, 1.35, PT[1], GILT, '+y', t=.07, bw=.11); prop('brass_vase_02', (.7, 10.45, 1.28), 0, tris=979, scale=.8); prop('lion_head', (-.72, 10.46, 1.28), 180, tris=1540, scale=.7)

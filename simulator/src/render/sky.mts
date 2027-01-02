@@ -32,9 +32,11 @@ export class Sky {
           tc = mix(tc, vec3(0.34, 0.32, 0.30) * (uHor * 0.5 + uSunC * 0.07), smoothstep(0.62, 0.72, n(vec2(az * 5.0, d.y * 9.0))) * smoothstep(0.0, 0.2, dn) * 0.7);
           tc = mix(tc, uHor * 0.8, 0.45 * (1.0 - dn)); c = mix(c, tc, gr);
         } else {
-          for (int k = 2; k >= 0; k--) { float fk = float(k); float s = 26.0 + fk * 20.0; float x = az * s + fk * 9.0; float id = floor(x), fx = abs(fract(x) - 0.5) * 2.0; float th = (0.09 + 0.15 * h(vec2(id, fk))) * (1.0 + 0.15 * fk);
-            float tr = th * (1.0 - fx * (0.75 + 0.35 * sin(d.y * 300.0))); float ridge = 0.03 + 0.05 * fb(vec2(az * 3.0 + fk * 4.0, 2.0)) + fk * 0.03; float m = smoothstep(0.012, -0.012, d.y - max(tr, ridge)); 
-            c = mix(c, uHor * (0.10 + fk * 0.16) + uFlash * 0.03, m); }
+          for (int k = 2; k >= 0; k--) { float fk = float(k); float s = 15.0 + fk * 13.0; float m = 0.0;
+            float ridge = 0.045 + 0.05 * fb(vec2(az * 3.0 + fk * 4.0, 2.0)) + fk * 0.03;
+            for (int j = -1; j <= 1; j++) { float x = az * s + fk * 9.0; float id = floor(x) + float(j); float r1 = h(vec2(id, fk)), r2 = h(vec2(id + 7.0, fk + 3.0)); float fx = abs(x - id - 0.5 - (r2 - 0.5) * 0.7); float th = (0.13 + 0.17 * r1) * (1.0 - fk * 0.12);
+              float v = (th - d.y) / th; float rag = n(vec2(x * 16.0, d.y * (110.0 + 40.0 * r1) + id * 9.0)); float hw = (0.06 + 0.62 * pow(clamp(v, 0.0, 1.0), 0.85)) * (0.62 + 0.5 * rag) * step(0.0, v); m = max(m, smoothstep(0.05, -0.05, fx - hw) * smoothstep(-0.01, 0.06, v)); }
+            m = max(m, smoothstep(0.014, -0.014, d.y - ridge)); c = mix(c, uHor * (0.09 + fk * 0.17) + uFlash * 0.03, m); }
           float mist = smoothstep(0.16, 0.0, abs(d.y - 0.01)) * (0.5 + 0.5 * fb(vec2(az * 5.0 + uTime * 0.02, d.y * 9.0))); c = mix(c, uHor * 0.8 + uFlash * 0.12, mist * 0.55);
         }
         gl_FragColor = vec4(c * uGain, 1.0); }` });

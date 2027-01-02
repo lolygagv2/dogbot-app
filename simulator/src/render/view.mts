@@ -112,7 +112,7 @@ export class View {
     const onboard = this.mode === 'robot' && !this.free && !S.shot; this.robot.update(S, t, !onboard || this.sun.visible); this.probeAt(this.robot.probe, S.robot.x, 0.2, S.robot.z, dt); this.robot.headMesh.visible = !onboard;
     if (this.stage.door) this.stage.door.rotation.y = S.door * 1.45;
     this.camera(S, dt, onboard); this.fx.update(S, this.dogs, t, dt, onboard);
-    const irOn = S.robot.night === 'on' || (S.robot.night === 'auto' && false); this.ir += clamp((irOn && onboard ? 1 : 0) - this.ir, -dt * 3, dt * 3);
+    const irOn = S.robot.night === 'on'; this.ir += clamp((irOn && onboard ? 1 : 0) - this.ir, -dt * 3, dt * 3);
     G.uIR.value = this.ir * S.robot.cfg.ir; G.uIRPos.value.copy(this.cam.position); this.dip = Math.max(0, this.dip - dt * 2.4); this.bump = Math.max(0, this.bump - dt * 3.5);
     const J = S.clock.jumping ? Math.sin(S.clock.progress * Math.PI) : 0; const u = this.post.u; u.uExp.value = this.light.exposure * lerp(1, 0.9, this.ir); u.uIR.value = this.ir; u.uDip.value = smooth(0, 1, this.dip) * 0.92; u.uRush.value = J * 0.7; u.uTime.value = t; u.uVig.value = onboard ? 0.34 : 0.26;
   }
@@ -120,7 +120,7 @@ export class View {
     const C = this.cam, r = S.robot, K = r.cfg.camera, a = this.w / this.h;
     if (this.free) { C.position.copy(this.free.p); C.fov = this.free.fov; C.lookAt(this.free.t); }
     else if (onboard) {
-      const hv = 2 * Math.atan(Math.tan((K.hfov * K.crop * Math.PI) / 360) / a) * 180 / Math.PI; C.fov = Math.min(a < 1 ? 74 : K.vfov * K.crop, hv);
+      const hv = 2 * Math.atan(Math.tan((K.hfov * K.crop * Math.PI) / 360) / a) * 180 / Math.PI; C.fov = Math.min(a < 1 ? 82 : K.vfov * K.crop, hv);
       this.robot.lens.getWorldPosition(C.position); this.bob = r.moving ? this.bob + dt * 22 : this.bob; const v = r.moving ? 0.0009 * Math.min(1, Math.abs(r.speed) * 2) : 0; C.position.y += Math.sin(this.bob) * v;
       C.rotation.set(0, 0, 0, 'YXZ'); C.rotation.y = r.yaw + (r.pan * Math.PI) / 180 + Math.PI; C.rotation.x = (r.tilt * Math.PI) / 180 + Math.sin(this.bob * 0.5) * v * 2 - this.bump * 0.03 * Math.sin(this.bump * 20); C.rotation.z = this.bump * 0.02 * Math.sin(this.bump * 26); this.camInit = false;
     } else {

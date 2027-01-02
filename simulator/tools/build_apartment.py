@@ -122,7 +122,9 @@ for a, b in ((.2, 6.2), (6.25, 8.5), (8.75, 12.5)):
 
 # ---- living room
 def rug(x, y, w, d, m, rot=0):
-    o = box('rug', (x, y, .006), (w, d, .012), m, .004, 1, rot=(0, 0, math.radians(rot)))
+    # top face only: a 12 mm side is thinner than a lightmap texel and bakes to a black line
+    o = obj('rug', [(-w / 2, -d / 2, 0), (w / 2, -d / 2, 0), (w / 2, d / 2, 0), (-w / 2, d / 2, 0)], [(0, 1, 2, 3)], m)
+    o.location, o.rotation_euler = (x, y, .008), (0, 0, math.radians(rot))
     fit_uv(o, '+z')
     return o
 

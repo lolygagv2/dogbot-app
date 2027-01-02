@@ -25,6 +25,6 @@ export const ko: Record<Key, string> = {
   'rep.t': '일일 리포트', 'rep.t2': '야간 리포트', 'rep.rest': '휴식', 'rep.active': '활동', 'rep.barks': '짖음', 'rep.barks.n': '{n}회', 'rep.tricks': '재주', 'rep.treats': '간식', 'rep.sessions': '훈련 횟수', 'rep.calmed': '사일런트 가디언으로 진정', 'rep.left': '남은 간식', 'rep.batt': '배터리', 'rep.feed': '있었던 일', 'rep.note': '이 시뮬레이션에서 일어난 일로 만든 리포트입니다.', 'rep.done': '완료', 'rep.more': '하루 전체',
   'h': '{n}시간', 'hm': '{h}시간 {m}분', 'min': '{n}분',
   'end.a': 'WIM-Z와 함께한 하루였습니다.', 'end.a.b': '휴대폰으로 안부를 확인하고, 훈련하고, 조용함을 칭찬하고, 잘 자라고 인사했습니다.', 'end.m': '언데드도 새로운 재주를 배울 수 있습니다.', 'end.m.b': '가상의 이야기입니다. WIM-Z는 공격적이거나 위험한 동물을 통제하는 제품이 아닙니다.', 'end.cta': '진짜 WIM-Z 만나기', 'end.free': '계속 탐험하기', 'end.other.a': '야간 근무 해 보기', 'end.other.m': 'WIM-Z와 함께하는 하루 해 보기', 'end.again': '다시 하기',
-  'end.s.quiet': '조용함에 준 보상', 'end.s.tricks': '재주', 'end.s.treats': '간식',
-  'rotate': '휴대폰을 가로로 돌리면 전체 화면으로 볼 수 있습니다',
+  'end.s.quiet': '조용할 때 보상 {n}회', 'end.s.quiet.1': '조용할 때 보상 {n}회', 'end.s.tricks': '재주 {n}회', 'end.s.tricks.1': '재주 {n}회', 'end.s.treats': '간식 {n}개', 'end.s.treats.1': '간식 {n}개',
+  all: '모두', 'rotate': '휴대폰을 가로로 돌리면 전체 화면으로 볼 수 있습니다',
 };

@@ -1,0 +1,18 @@
+import fs from 'node:fs'; import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { make, play, Player } from './player.mts';
+import { HostBridge } from '../../simulator/src/bridge/bridge.mts';
+const root = `${process.cwd().replace(/\/simulator$/, '')}/simulator`, files = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]));
+afterEach(() => { vi.unstubAllGlobals(); });
+describe('isolation', () => {
+  it('a full demo never touches the network, storage, microphone or notifications', () => { const no = (n: string) => () => { throw new Error(`${n} used`); }; for (const n of ['fetch', 'WebSocket', 'XMLHttpRequest', 'EventSource', 'RTCPeerConnection', 'Notification']) vi.stubGlobal(n, no(n)); const s = make('apartment', true, 3); expect(play(s, new Player(s))).toBe(true); });
+  it('the source contains no robot, relay or socket address', () => { const bad = /new WebSocket|EventSource|RTCPeerConnection|XMLHttpRequest|getUserMedia|new Notification|api\.wimzai|192\.168\.|localStorage|indexedDB|document\.cookie/; for (const f of files(`${root}/src`)) expect(bad.test(fs.readFileSync(f, 'utf8')), f).toBe(false); const fetches = files(`${root}/src`).filter((f) => !f.includes('/dev/') && /\bfetch\(/.test(fs.readFileSync(f, 'utf8'))); for (const f of fetches) expect(fs.readFileSync(f, 'utf8')).toMatch(/fetch\((`\$\{(this\.)?base\}|base)/); });
+  it('the simulation core does not import the renderer, page or bridge', () => { for (const d of ['core', 'sim', 'robot', 'env', 'config']) for (const f of files(`${root}/src/${d}`)) expect(/from '(three|.*\/(render|ui|bridge|audio|app|analytics)\/)/.test(fs.readFileSync(f, 'utf8')), f).toBe(false); });
+  it('the page policy allows only its own origin', () => { const h = fs.readFileSync(`${root}/index.html`, 'utf8'); const csp = /Content-Security-Policy" content="([^"]+)"/.exec(h)![1]; expect(csp).toContain("default-src 'none'"); expect(csp).not.toMatch(/https?:|wss?:|\*|'unsafe-eval'/); });
+});
+describe('host bridge', () => {
+  const up = (): { out: Record<string, unknown>[]; b: HostBridge } => { const out: Record<string, unknown>[] = []; vi.stubGlobal('WimzBridge', { postMessage: (m: string) => out.push(JSON.parse(m)) }); return { out, b: new HostBridge() }; };
+  it('runs app commands, acknowledges them and reports state', () => { const { out, b } = up(), s = make('apartment', false); b.attach(s, 'free'); b.receive(JSON.stringify({ t: 'command', id: 'a1', type: 'set_mode', payload: { mode: 'coach' } })); expect(s.robot.mode).toBe('coach'); expect(out).toContainEqual({ t: 'ack', id: 'a1', ok: true }); b.update(1); const st = out.find((m) => m.t === 'state') as { state: Record<string, unknown> }; expect(st.state).toMatchObject({ simulated: true, mode: 'coach', treats_remaining: 33, treats_capacity: 33 }); b.detach(); b.receive({ t: 'command', id: 'a2', type: 'motor' }); expect(out.at(-1)).toEqual({ t: 'ack', id: 'a2', ok: false, reason: 'not_running' }); });
+  it('survives nonsense', () => { const { b } = up(); const s = make('apartment', false); b.attach(s, 'free'); for (const m of ['', '{', 'null', '[]', '{"t":5}', { t: 'command' }, { t: 'command', type: 'motor', payload: 'x' }, { t: 'zzz' }]) expect(() => b.receive(m)).not.toThrow(); });
+  it('works with no host at all', () => { vi.stubGlobal('WimzBridge', undefined); const b = new HostBridge(), s = make('apartment', false); b.attach(s, 'free'); expect(b.hosted).toBe(false); expect(() => b.update(1)).not.toThrow(); });
+});

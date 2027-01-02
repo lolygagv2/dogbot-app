@@ -21,7 +21,9 @@ def tex(n):
     for k,o in (('Diffuse','diff'),('nor_gl','nor'),('arm','arm'),('Rough','rough')):
         if k in f: i=f[k]['1k']['jpg']; r.append((i['url'],i['md5'],f'assets/textures/{n}/{o}.jpg'))
     return r
-models=open('models.txt').read().split(); texs=open('texs.txt').read().split()
+here=os.path.dirname(os.path.abspath(__file__)); models=open(here+'/models.txt').read().split(); texs=open(here+'/texs.txt').read().split()
+os.makedirs(here+'/../.cache',exist_ok=True); os.chdir(here+'/../.cache')
+for n in ('models','textures'): open(n+'.json','wb').write(get(f'https://api.polyhaven.com/assets?type={n}')) # authors, for licences.py
 def safe(fn,n):
     try: return fn(n)
     except Exception as e: print('FAIL',n,e); return []

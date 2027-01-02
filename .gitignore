@@ -61,3 +61,6 @@ secrets.json
 
 # Windows WSL artifacts
 *Zone.Identifier*
+
+# Test cache left by the simulator web tests
+/node_modules/

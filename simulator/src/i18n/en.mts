@@ -34,6 +34,6 @@ export const en = {
   'h': '{n} h', 'hm': '{h} h {m} min', 'min': '{n} min',
   // closing
   'end.a': 'That was a day with WIM-Z.', 'end.a.b': 'You checked in, trained, rewarded quiet and said good night, all from your phone.', 'end.m': 'Even the undead can learn new tricks.', 'end.m.b': 'A fictional story. WIM-Z is not made to control aggressive or dangerous animals.', 'end.cta': 'Meet the real WIM-Z', 'end.free': 'Keep exploring', 'end.other.a': 'Try The Night Shift', 'end.other.m': 'Try A Day With WIM-Z', 'end.again': 'Play again',
-  'end.s.quiet': 'calm moments rewarded', 'end.s.tricks': 'tricks', 'end.s.treats': 'treats',
-  'rotate': 'Turn your phone sideways for the full view',
+  'end.s.quiet': '{n} calm moments rewarded', 'end.s.quiet.1': '{n} calm moment rewarded', 'end.s.tricks': '{n} tricks', 'end.s.tricks.1': '{n} trick', 'end.s.treats': '{n} treats', 'end.s.treats.1': '{n} treat',
+  all: 'Everyone', 'rotate': 'Turn your phone sideways for the full view',
 };

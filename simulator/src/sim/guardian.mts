@@ -6,7 +6,7 @@ import type { Simulation } from './simulation.mts';
 export class Guardian {
   stage: 'idle' | 'heard' | 'cue' | 'quiet' = 'idle';
   private heard: { t: number; dog: string }[] = []; private t = 0; private cool = 0; private dog: string | null = null; private sim: Simulation;
-  constructor(sim: Simulation) { this.sim = sim; sim.bus.on('bark', (e) => { if (!e.growl) this.hear(e.dog); }); }
+  constructor(sim: Simulation) { this.sim = sim; sim.bus.on('bark', (e) => { if (!e.growl) { this.lastHeard = sim.time; this.hear(e.dog); } }); }
   get active(): boolean { return this.sim.robot.mode === 'silent_guardian'; }
   private hear(dog: string): void {
     const s = this.sim; if (s.dog(dog)?.barkUntilHush !== true) return; // play and cued barks do not count
@@ -26,9 +26,11 @@ export class Guardian {
       if (this.t > this.hushAt) for (const q of s.dogs) if (q.barkUntilHush) q.hush();
       if (this.t > this.hushAt && s.dogs.every((q) => s.time - q.lastBark > 0.7)) { this.stage = 'quiet'; this.t = 0; s.bus.emit('guardian', { stage: 'quiet', dog: this.dog! }); }
     } else if (this.stage === 'quiet') {
-      if (s.dogs.some((q) => s.time - q.lastBark < 0.3)) { this.t = 0; }
-      if (this.t > g.quiet && !s.robot.moving) { if (d) s.dispense('guardian', d.id); s.bus.emit('guardian', { stage: 'reward', dog: this.dog! }); this.stage = 'idle'; this.cool = g.cooldown; this.heard = []; }
+      // any bark at all, even a playful one, starts the wait again
+      if (s.time - this.lastHeard < g.quiet || this.t < g.quiet || s.robot.moving) return;
+      const r = d ? s.dispense('guardian', d.id) : { ok: false, reason: 'empty' }; if (!r.ok && r.reason !== 'empty') return; // door busy: keep waiting
+      s.bus.emit('guardian', { stage: r.ok ? 'reward' : 'giveup', dog: this.dog! }); this.stage = 'idle'; this.cool = g.cooldown; this.heard = [];
     }
   }
-  private hushAt = 1.5;
+  private hushAt = 1.5; private lastHeard = -99;
 }
