@@ -16,9 +16,12 @@ class EventFeed extends ConsumerStatefulWidget {
 }
 
 class _EventFeedState extends ConsumerState<EventFeed> {
+  late final GuardianEventsNotifier _feed;
+
   @override
   void initState() {
     super.initState();
+    _feed = ref.read(guardianEventsProvider.notifier);
     // Start listening when widget is created
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(guardianEventsProvider.notifier).startListening();
@@ -28,7 +31,12 @@ class _EventFeedState extends ConsumerState<EventFeed> {
 
   @override
   void dispose() {
-    ref.read(guardianEventsProvider.notifier).stopListening();
+    // `ref` is already closed here, and providers must not change while the
+    // tree is being taken down.
+    final feed = _feed;
+    Future.microtask(() {
+      if (feed.mounted) feed.stopListening();
+    });
     super.dispose();
   }
 

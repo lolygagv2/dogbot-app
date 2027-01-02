@@ -11,6 +11,7 @@ import '../../../core/services/local_connection_service.dart';
 import '../../../data/datasources/robot_api.dart';
 import '../../../domain/providers/auth_provider.dart';
 import '../../../domain/providers/control_provider.dart';
+import '../../../domain/providers/demo_robot_provider.dart';
 import '../../../domain/providers/device_provider.dart';
 import '../../../domain/providers/dog_profiles_provider.dart';
 import '../../../domain/providers/push_to_talk_provider.dart';
@@ -456,8 +457,13 @@ class _QuickActionsState extends ConsumerState<QuickActions> {
                   audioControl.toggle();
                 },
                 onNext: () => audioControl.next(),
-                onUpload: () => _pickAndUploadSong(context, ref),
-                onDeleteTrack: (trackPath) => _confirmDeleteSong(trackPath),
+                // The demo has no robot to send a song to or delete one from.
+                onUpload: ref.watch(demoRobotProvider) != null
+                    ? null
+                    : () => _pickAndUploadSong(context, ref),
+                onDeleteTrack: ref.watch(demoRobotProvider) != null
+                    ? null
+                    : (trackPath) => _confirmDeleteSong(trackPath),
               ),
             ),
           ],
@@ -1076,68 +1082,71 @@ class _MusicControlsWithVolume extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Transport controls row
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Music icon - animated when playing
-              Icon(
-                isPlaying ? Icons.music_note : Icons.music_off,
-                color: Theme.of(context).colorScheme.primary,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-
-              // Previous button
-              _MusicButton(
-                icon: Icons.skip_previous,
-                onPressed: onPrev,
-              ),
-
-              const SizedBox(width: 4),
-
-              // Play/Pause button - icon changes based on state
-              _MusicButton(
-                icon: isPlaying ? Icons.pause : Icons.play_arrow,
-                onPressed: onToggle,
-                isPrimary: true,
-              ),
-
-              const SizedBox(width: 4),
-
-              // Next button
-              _MusicButton(
-                icon: Icons.skip_next,
-                onPressed: onNext,
-              ),
-
-              if (onLoopToggle != null) ...[
+        // Transport controls row; shrinks to fit narrow phones
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Music icon - animated when playing
+                Icon(
+                  isPlaying ? Icons.music_note : Icons.music_off,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+  
+                // Previous button
+                _MusicButton(
+                  icon: Icons.skip_previous,
+                  onPressed: onPrev,
+                ),
+  
                 const SizedBox(width: 4),
-                // Loop button — icon + emphasis reflect the robot-echoed mode
+  
+                // Play/Pause button - icon changes based on state
                 _MusicButton(
-                  icon: loopMode == 'one' ? Icons.repeat_one : Icons.repeat,
-                  onPressed: onLoopToggle!,
-                  isPrimary: loopMode != 'off',
+                  icon: isPlaying ? Icons.pause : Icons.play_arrow,
+                  onPressed: onToggle,
+                  isPrimary: true,
                 ),
-              ],
-
-              if (onUpload != null) ...[
-                const SizedBox(width: 8),
-                Container(width: 1, height: 20, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
-                const SizedBox(width: 8),
-                // Upload button
+  
+                const SizedBox(width: 4),
+  
+                // Next button
                 _MusicButton(
-                  icon: Icons.file_upload,
-                  onPressed: onUpload!,
+                  icon: Icons.skip_next,
+                  onPressed: onNext,
                 ),
+  
+                if (onLoopToggle != null) ...[
+                  const SizedBox(width: 4),
+                  // Loop button — icon + emphasis reflect the robot-echoed mode
+                  _MusicButton(
+                    icon: loopMode == 'one' ? Icons.repeat_one : Icons.repeat,
+                    onPressed: onLoopToggle!,
+                    isPrimary: loopMode != 'off',
+                  ),
+                ],
+  
+                if (onUpload != null) ...[
+                  const SizedBox(width: 8),
+                  Container(width: 1, height: 20, color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
+                  const SizedBox(width: 8),
+                  // Upload button
+                  _MusicButton(
+                    icon: Icons.file_upload,
+                    onPressed: onUpload!,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         // Track name display (when playing)

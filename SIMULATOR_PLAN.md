@@ -55,6 +55,12 @@ Inside the page each part can be replaced alone:
 | Send real notifications | Notifications are drawn inside the page | `isolation.test.mts` |
 | Use the microphone | "Talk" plays a recorded greeting; no permission is requested | `isolation.test.mts` |
 
+## On the sample-data home screen
+
+"Browse the app with sample data" shows the same dogs. `DemoHomeScope` gives the Home tab its own provider world with a simulated robot, so the app's normal buttons work on the 3D dogs while the real connection, account and dogs stay untouched. Outside the demo it does nothing. Connect starts the picture (`embed=1`); Demo Drive opens the full-screen game. Only one 3D page runs at a time: the small one closes while the game is open.
+
+Pop-ups open above that provider world. A new one on Home must be given the demo's container, as the dog picker is, or be left out of the demo.
+
 ## What is real, planned and simulated
 
 **A. In the product today:** driving, camera pan and tilt, treats, talk, call, music, photos, battery and treat count, night vision (on equipped units), Silent Guardian, Coach cues (sit, lie down, spin, speak, come), alerts, daily report, room checks by itself (an improving feature).

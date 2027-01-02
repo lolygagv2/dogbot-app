@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/local_connection_service.dart';
+import '../../../domain/providers/connection_provider.dart';
 import '../../../domain/providers/device_provider.dart';
 import '../../../domain/providers/settings_provider.dart';
 import '../../../domain/providers/video_transport_provider.dart';
 import '../../../domain/providers/webrtc_provider.dart';
 import '../../theme/app_theme.dart';
+import '../demo/demo_video_view.dart';
 import 'mjpeg_viewer.dart';
 import 'webrtc_video_view.dart';
 
@@ -53,13 +55,19 @@ class _SmartVideoViewState extends ConsumerState<SmartVideoView> {
     // Local mode: kick the app-global WebRTC session (idempotent — a no-op
     // when a session is already connected or mid-handshake, so navigating
     // between home/drive/coach never restarts video).
-    if (ref.read(settingsProvider).localModeEnabled) {
+    if (ref.read(settingsProvider).localModeEnabled &&
+        !ref.read(connectionProvider).isDemoMode) {
       ref.read(localVideoTransportProvider.notifier).ensureLocalVideo();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Demo: the simulated dogs. No robot or relay is contacted.
+    if (ref.watch(connectionProvider.select((c) => c.isDemoMode))) {
+      return const DemoVideoView();
+    }
+
     final isLocal = ref.watch(settingsProvider).localModeEnabled;
 
     // Build 132: relay mode with no robot selected — there is nothing to

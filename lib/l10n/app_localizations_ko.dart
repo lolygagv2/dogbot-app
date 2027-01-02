@@ -2257,6 +2257,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginSampleData => '샘플 데이터로 앱 둘러보기';
 
   @override
+  String get demoDrive => '데모 주행';
+
+  @override
+  String get demoVideoSimulated => '시뮬레이션';
+
+  @override
+  String get homeDemoRobot => '시뮬레이션 WIM-Z';
+
+  @override
   String get simulatorTileTitle => '3D 데모';
 
   @override

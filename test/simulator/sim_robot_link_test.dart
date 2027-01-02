@@ -130,13 +130,59 @@ void main() {
       ..receive('not json')
       ..receive('[1]');
     await settle();
-    expect(events.map((e) => e.type), ['command_result', 'treat_dispensed']);
+    // `reward` is what the Silent Guardian feed lists.
+    expect(events.map((e) => e.type),
+        ['command_result', 'treat_dispensed', 'reward']);
     expect(events.first.data,
         containsPair('command', 'set_mode'));
     expect(events.first.data['success'], isTrue);
-    expect(events.last.data['remaining'], 32);
+    expect(events[1].data['remaining'], 32);
+    expect(events.last.data['treats_remaining'], 32);
     expect(events.every((e) => e.data['simulated'] == true), isTrue);
     await sub.cancel();
+  });
+
+  test('passes on the simulated dogs by name and no other dog', () async {
+    await startSession();
+    client
+      ..sendCallDog(dogId: 'teddy')
+      ..sendForceTrick('sit', dogId: 'elsa')
+      ..sendPlayVoice('sit', dogId: 'real-dog');
+    expect(commands().map((c) => c['payload']), [
+      {'dog': 'teddy'},
+      {'trick': 'sit', 'dog': 'elsa'},
+      {'voice_type': 'sit'},
+    ]);
+  });
+
+  test('a spell of barking is one feed entry; growls are none', () async {
+    await startSession();
+    final events = <WsEvent>[];
+    final sub = client.eventStream.listen(events.add);
+    for (final growl in [true, false, false, false]) {
+      bridge.receive('{"t":"event","name":"bark",'
+          '"data":{"dog":"bezik","growl":$growl}}');
+    }
+    await settle();
+    expect(events.where((e) => e.type == 'bark'), hasLength(3));
+    final feed = events.where((e) => e.type == 'event').toList();
+    expect(feed.single.data['event_type'], 'barking');
+    expect(feed.single.data['dog_name'], 'Bezik');
+    await sub.cancel();
+  });
+
+  test('closing the page disconnects; later commands are reported unsent',
+      () async {
+    await startSession();
+    expect(client.state, WsConnectionState.connected);
+    bridge.reset();
+    await settle();
+    expect(client.state, WsConnectionState.disconnected);
+    final unsent = <String>[];
+    client.onUnsent = (command, _) => unsent.add(command);
+    client.sendTreatCommand();
+    expect(unsent, ['dispense_treat']);
+    expect(commands(), isEmpty);
   });
 
   test("the app's own controls drive the simulated robot only", () async {

@@ -88,3 +88,5 @@ canvas.view { position:absolute; inset:0; width:100%; height:100%; touch-action:
 @media (min-width:1000px) and (min-height:600px) { .stick,.pad { bottom:34px; } .stick { left:38px; } .pad { right:38px; } .act { bottom:30px; } .low { bottom:132px; } }
 @media (prefers-reduced-motion:reduce) { .card .bg, .card .fx, .load .bg { animation:none; } .card.m .fx { opacity:0; } }
 @media (orientation:portrait) and (max-width:374px) { .modeb { padding:0 11px; } .modeb > span:last-child { display:none; } .stick { left:6px; transform:scale(.92); transform-origin:0 100%; } .pad { right:6px; transform:scale(.92); transform-origin:100% 100%; } .act { gap:8px; } .simtag { font-size:11px; } .seg button { padding:0 6px; font-size:13px; } }
+/* only the camera picture, inside the app's home screen */
+.embed .hud::before, .embed .hud > :not(.low), .embed .cues, .embed .ff, .embed .load { display:none !important; } .embed .low { top:10px; bottom:auto !important; max-width:calc(100vw - 24px); } .embed .toast { font-size:13px; }

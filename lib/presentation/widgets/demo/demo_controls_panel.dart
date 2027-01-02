@@ -75,9 +75,8 @@ class _DemoControlsPanelState extends ConsumerState<DemoControlsPanel>
     final w = context.wimz;
     final cs = Theme.of(context).colorScheme;
     // "Replay active" is a live indicator → signal; otherwise muted.
-    final activeColor = active == null
-        ? w.inkMuted
-        : (active ? w.signal : w.inkMuted);
+    final activeColor =
+        active == null ? w.inkMuted : (active ? w.signal : w.inkMuted);
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
@@ -125,8 +124,7 @@ class _DemoControlsPanelState extends ConsumerState<DemoControlsPanel>
               Expanded(
                 child: Text(
                   _detail(l, s, loaded),
-                  style: TextStyle(
-                      fontSize: 10, color: w.inkMuted),
+                  style: TextStyle(fontSize: 10, color: w.inkMuted),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -218,8 +216,8 @@ class _DemoControlsPanelState extends ConsumerState<DemoControlsPanel>
           ],
           if (_phoneNotifications == false)
             _ErrorLine(text: l.demoPhoneNotificationsOff)
-          else if (!ref.watch(
-              settingsProvider.select((x) => x.notificationsEnabled)))
+          else if (!ref
+              .watch(settingsProvider.select((x) => x.notificationsEnabled)))
             _ErrorLine(text: l.demoAppPushOff),
           if (s.error != null)
             _ErrorLine(text: s.error!, onClose: n.clearError),

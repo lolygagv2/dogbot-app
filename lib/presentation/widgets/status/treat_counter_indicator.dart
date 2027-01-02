@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/telemetry.dart';
 import '../../../domain/providers/control_provider.dart';
+import '../../../domain/providers/demo_robot_provider.dart';
 import '../../../domain/providers/telemetry_provider.dart';
 import '../../../domain/providers/treat_capacity_provider.dart';
 import '../../../l10n/l10n.dart';
@@ -45,7 +46,11 @@ class TreatCounterIndicator extends ConsumerWidget {
     }
 
     return GestureDetector(
-      onTap: () => _showTreatSheet(context),
+      // The demo's box cannot jam or be refilled; the sheet also opens above
+      // the demo's own providers.
+      onTap: ref.watch(demoRobotProvider) != null
+          ? null
+          : () => _showTreatSheet(context),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

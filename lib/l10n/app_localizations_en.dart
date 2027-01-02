@@ -2331,6 +2331,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSampleData => 'Browse the app with sample data';
 
   @override
+  String get demoDrive => 'Demo Drive';
+
+  @override
+  String get demoVideoSimulated => 'Simulation';
+
+  @override
+  String get homeDemoRobot => 'Simulated WIM-Z';
+
+  @override
   String get simulatorTileTitle => '3D demo';
 
   @override

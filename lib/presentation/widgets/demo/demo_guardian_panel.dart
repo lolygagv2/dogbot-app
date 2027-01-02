@@ -61,9 +61,7 @@ class DemoGuardianPanel extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Center(
                 child: Text(
-                  day.loading
-                      ? l.loading
-                      : (day.error ?? l.demoSgNoData),
+                  day.loading ? l.loading : (day.error ?? l.demoSgNoData),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: w.inkMuted, fontSize: 13),
                 ),
@@ -74,8 +72,7 @@ class DemoGuardianPanel extends ConsumerWidget {
               children: [
                 _Stat(l.todayStatOnGuard, fmtSeconds(stats.guardSeconds)),
                 _Stat(l.demoSgBarkEpisodes, '${stats.barks}'),
-                _Stat(l.sgStatInterventions,
-                    '${stats.guardianInterventions}'),
+                _Stat(l.sgStatInterventions, '${stats.guardianInterventions}'),
               ],
             ),
             const SizedBox(height: 6),
@@ -173,8 +170,7 @@ class _StatusLine extends ConsumerWidget {
       text = [
         l.demoSgReplay(status),
         if (vMode != null) robotModeIdLabel(l, vMode),
-        if (clock != null)
-          l.demoVirtualClock(DateFormat.Hm().format(clock)),
+        if (clock != null) l.demoVirtualClock(DateFormat.Hm().format(clock)),
       ].join(' · ');
       color = cs.primary;
     } else {

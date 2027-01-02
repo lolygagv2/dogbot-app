@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wimz_app/core/simulator/simulator_asset_server.dart';
+import 'package:wimz_app/core/simulator/simulator_page.dart';
 import 'package:wimz_app/presentation/screens/simulator/simulator_screen.dart';
 
 class _Bundle extends CachingAssetBundle {

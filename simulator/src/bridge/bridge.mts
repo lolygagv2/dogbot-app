@@ -8,8 +8,8 @@ import type { Simulation } from '../sim/simulation.mts';
 export type ToHost =
   | { t: 'ready' } | { t: 'session'; env: string | null; mode: 'guided' | 'free' | null } | { t: 'state'; state: RobotState } | { t: 'event'; name: string; data: unknown }
   | { t: 'ack'; id: string; ok: boolean; reason?: string } | { t: 'exit' } | { t: 'cta' } | { t: 'haptic'; kind: 'light' | 'medium' | 'success' } | { t: 'analytics'; event: unknown } | { t: 'error'; where: string; message: string };
-export type FromHost = { t: 'command'; id?: string; type: string; payload?: Record<string, unknown> } | { t: 'lifecycle'; state: 'paused' | 'resumed' } | { t: 'back' } | { t: 'locale'; locale: string } | { t: 'insets'; top: number; right: number; bottom: number; left: number };
-export interface RobotState { simulated: true; battery: number; charging: boolean; treats_remaining: number; treats_capacity: number; mode: string; pan: number; tilt: number; speed: number; night_vision: boolean; dogs_in_view: string[]; world_minutes: number; guided_scene: string | null }
+export type FromHost = { t: 'command'; id?: string; type: string; payload?: Record<string, unknown> } | { t: 'lifecycle'; state: 'paused' | 'resumed' } | { t: 'back' } | { t: 'locale'; locale: string } | { t: 'sound'; on: boolean } | { t: 'insets'; top: number; right: number; bottom: number; left: number };
+export interface RobotState { simulated: true; battery: number; charging: boolean; treats_remaining: number; treats_capacity: number; mode: string; pan: number; tilt: number; speed: number; night_vision: boolean; music: boolean; dogs_in_view: string[]; behavior: string | null; world_minutes: number; guided_scene: string | null }
 interface Channel { postMessage(s: string): void }
 /** Simulation events that the app's own code understands. */
 const FORWARD = new Set(['bark', 'treat.dispensed', 'treat.eaten', 'treat.refused', 'notify', 'mode', 'dock', 'trick', 'guardian', 'scene.start', 'scene.complete', 'demo.finished', 'time.jump', 'time.arrived', 'photo']);
@@ -31,5 +31,5 @@ export class HostBridge {
   }
 }
 export function robotState(s: Simulation): RobotState {
-  const r = s.robot; return { simulated: true, battery: Math.round(r.battery), charging: r.charging, treats_remaining: r.treats, treats_capacity: r.cfg.treat.capacity, mode: r.mode, pan: Math.round(r.pan), tilt: Math.round(r.tilt), speed: +r.speed.toFixed(2), night_vision: r.night === 'on', dogs_in_view: s.inView().map((d) => d.p.name), world_minutes: Math.floor(s.clock.now), guided_scene: s.guided ? s.guided.scenes[s.guided.index]?.id ?? null : null };
+  const r = s.robot, view = s.inView(), near = [...view].sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))[0]; return { simulated: true, battery: Math.round(r.battery), charging: r.charging, treats_remaining: r.treats, treats_capacity: r.cfg.treat.capacity, mode: r.mode, pan: Math.round(r.pan), tilt: Math.round(r.tilt), speed: +r.speed.toFixed(2), night_vision: r.night === 'on', music: s.music, dogs_in_view: view.map((d) => d.p.name), behavior: near ? (near.barking ? 'barking' : ({ sit: 'sitting', lie: 'lying', sleep: 'lying' } as Record<string, string>)[near.posture] ?? 'standing') : null, world_minutes: Math.floor(s.clock.now), guided_scene: s.guided ? s.guided.scenes[s.guided.index]?.id ?? null : null };
 }

@@ -17,6 +17,7 @@ import { Layout, World } from './world.mts';
 export type Hint = 'drive' | 'pan' | 'treat' | 'guardian' | 'coach' | 'call' | 'talk' | 'notice' | 'patrol' | 'night' | 'wait' | 'report';
 export interface Goal { key: string; p?: Params; hint: Hint; cue?: Cue; target?: () => P2; progress?: () => number; since: number }
 
+const CUES: Cue[] = ['sit', 'laydown', 'spin', 'speak', 'come', 'quiet', 'good'];
 /**
  * The whole simulated world with no rendering, audio or DOM in it. The views
  * read it every frame; the app, the HUD and the tests all drive it through
@@ -83,11 +84,12 @@ export class Simulation {
       case 'emergency_stop': case 'motor_stop': r.halt(); if (r.mode === 'patrol') this.setMode('manual'); return { ok: true };
       case 'dispense_treat': case 'treat': return this.dispense('user');
       case 'call_dog': case 'name_call': this.cue('come', p.dog as string | undefined); return { ok: true };
-      case 'force_trick': case 'trick': { const c = String(p.trick ?? p.cue ?? '') as Cue; if (!['sit', 'laydown', 'spin', 'speak', 'come', 'quiet', 'good'].includes(c)) return no('unknown_trick'); this.cue(c, p.dog as string | undefined); return { ok: true }; }
+      case 'force_trick': case 'trick': { const c = String(p.trick ?? p.cue ?? '') as Cue; if (!CUES.includes(c)) return no('unknown_trick'); this.cue(c, p.dog as string | undefined); return { ok: true }; }
       case 'set_mode': { const m = String(p.mode) as Mode; if (!['manual', 'silent_guardian', 'coach', 'idle', 'patrol'].includes(m)) return no('unknown_mode'); this.setMode(m); return { ok: true }; }
       case 'audio': case 'audio_toggle': this.music = type === 'audio' ? true : !this.music; return { ok: true };
       case 'audio_stop': this.music = false; return { ok: true };
-      case 'ptt_play': case 'play_voice': this.talking = 3.1; this.bus.emit('sound', { name: 'talk' }); this.hear(); return { ok: true };
+      case 'play_voice': { const v = String(p.voice_type ?? ''); if (CUES.includes(v as Cue)) { this.cue(v as Cue, p.dog as string | undefined); return { ok: true }; } if (v === 'treat' || v === 'no') { this.bus.emit('sound', { name: 'voice' }); if (v === 'treat') this.hear(); return { ok: true }; } } // falls through to talking
+      case 'ptt_play': this.talking = 3.1; this.bus.emit('sound', { name: 'talk' }); this.hear(); return { ok: true };
       case 'set_night_mode_override': r.night = (['auto', 'on', 'off'] as const).find((m) => m === (p.override ?? p.mode)) ?? 'auto'; return { ok: true };
       case 'take_photo': { const d = this.inView().map((q) => q.p.name); this.bus.emit('sound', { name: 'shutter' }); this.bus.emit('photo', { dogs: d }); return { ok: true }; }
       default: return no('unknown_command');

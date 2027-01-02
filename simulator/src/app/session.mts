@@ -5,6 +5,7 @@ import type { EnvConfig } from '../config/environment.mts';
 import { APARTMENT } from '../env/apartment.mts';
 import { MANSION } from '../env/mansion.mts';
 import { Quality, View } from '../render/view.mts';
+import { Companion } from '../sim/companion.mts';
 import { Simulation } from '../sim/simulation.mts';
 import type { Layout } from '../sim/world.mts';
 import { h } from '../ui/dom.mts';
@@ -12,11 +13,11 @@ import { Hud } from '../ui/hud.mts';
 import { ending, EnvId, loading, menu, message, report } from '../ui/screens.mts';
 export const ENVS: Record<EnvId, EnvConfig> = { apartment: APARTMENT, mansion: MANSION };
 export interface SessionHost { bridge: HostBridge; audio: Audio; analytics: AnalyticsSink; toSelection(): void; play(e: EnvId, guided: boolean): void; exit: (() => void) | null; cta(): void; prefs: Prefs }
-export interface Prefs { sound: boolean; quality: 'auto' | Quality; seed: number; perf: boolean }
+export interface Prefs { sound: boolean; quality: 'auto' | Quality; seed: number; perf: boolean; embed: boolean }
 /** One visit to one environment: owns the loop, the view, the HUD and the simulation, and frees all of them. */
 export class Session {
-  sim!: Simulation; view: View | null = null; hud: Hud | null = null; readonly el = h('div.fill.play'); private canvas = h('canvas.view'); private lost = false; private lostAt = -1e9; private sheet: HTMLElement | null = null; private endEl: HTMLElement | null = null; private raf = 0; private last = 0; private gone = false; private hidden = false; private layout!: Layout; private host: SessionHost; readonly id: EnvId; private guided: boolean; private keys = new Set<string>(); private offs: (() => void)[] = []; private perfEl: HTMLElement | null = null; private perfT = 0; private t0 = 0; private debt = 0; ready = false; timeScale = 1;
-  constructor(id: EnvId, guided: boolean, host: SessionHost) { this.id = id; this.guided = guided; this.host = host; }
+  sim!: Simulation; view: View | null = null; hud: Hud | null = null; readonly el = h('div.fill.play'); private canvas = h('canvas.view'); private lost = false; private lostAt = -1e9; private sheet: HTMLElement | null = null; private endEl: HTMLElement | null = null; private raf = 0; private last = 0; private gone = false; private hidden = false; private layout!: Layout; private host: SessionHost; readonly id: EnvId; private guided: boolean; private keys = new Set<string>(); private offs: (() => void)[] = []; private perfEl: HTMLElement | null = null; private perfT = 0; private t0 = 0; private debt = 0; ready = false; timeScale = 1; private companion: Companion | null = null;
+  constructor(id: EnvId, guided: boolean, host: SessionHost) { this.id = id; this.guided = guided; this.host = host; this.el.classList.toggle('embed', host.prefs.embed); }
   async start(): Promise<void> {
     const L = loading(this.id, () => this.host.toSelection()); this.el.append(this.canvas, L.el); const t0 = performance.now();
     try {
@@ -49,7 +50,7 @@ if (!(await this.open(base, L.step))) return; this.begin(this.guided); this.sim.
     this.hud?.dispose(); this.sheet?.remove(); this.sheet = null; this.endEl?.remove(); this.endEl = null; this.host.bridge.detach(); if (this.sim) { this.sim.guided?.dispose(); this.sim.bus.clear(); } this.guided = guided;
     const s = (this.sim = new Simulation(ENVS[this.id], this.layout, { guided, seed: this.host.prefs.seed }));
     if (from) { const a = from.robot, b = s.robot; if (!a.docked) b.place(a.x, a.z, a.yaw); b.battery = Math.max(35, a.battery); b.treats = a.treats > 3 ? a.treats : b.treats; if (from.guided?.phase === 'done') for (const d of s.dogs) if (d.feral) d.tame(); }
-    this.view!.mode = 'robot'; this.view!.attach(s); this.host.audio.attach(s); this.host.bridge.attach(s, guided ? 'guided' : 'free'); this.t0 = performance.now(); const A = this.host.analytics; A.track({ name: 'demo_start', env: this.id, mode: guided ? 'guided' : 'free' }); let st = 0, skips = 0;
+    this.companion = this.host.prefs.embed ? new Companion(s) : null; this.view!.mode = 'robot'; this.view!.attach(s); this.host.audio.attach(s); this.host.bridge.attach(s, guided ? 'guided' : 'free'); this.t0 = performance.now(); const A = this.host.analytics; A.track({ name: 'demo_start', env: this.id, mode: guided ? 'guided' : 'free' }); let st = 0, skips = 0;
     s.bus.on('scene.start', () => { st = s.time; }); s.bus.on('scene.complete', (e) => { const sk = s.guided?.skipped ?? 0; A.track({ name: 'scene_complete', env: this.id, scene: e.id, seconds: Math.round(s.time - st), skipped: sk > skips }); skips = sk; });
     s.bus.on('demo.finished', (e) => { A.track({ name: 'demo_finish', env: this.id, seconds: Math.round(s.time), skipped: e.skipped }); this.finish(); });
     this.hud = new Hud(s, { command: (c, p) => s.command(c, p), pause: () => this.openMenu(), toggleView: () => { const v = this.view!; v.mode = v.mode === 'robot' ? 'demo' : 'robot'; }, viewMode: () => this.view?.mode ?? 'robot', tap: (k) => this.host.bridge.send({ t: 'haptic', kind: k }), report: () => this.openReport(), skip: () => s.guided?.skip() });
@@ -70,8 +71,8 @@ if (!(await this.open(base, L.step))) return; this.begin(this.guided); this.sim.
   setHidden(v: boolean): void { if (v === this.hidden) return; this.hidden = v; if (v) { cancelAnimationFrame(this.raf); this.hud?.stick.release(); this.sim?.robot.halt(); this.host.audio.suspend(); } else if (this.lost) { this.host.audio.resume(); void this.revive(); } else if (this.ready) { this.host.audio.resume(); this.last = performance.now(); this.loop(this.last); } }
   private size(): void { const r = this.canvas.getBoundingClientRect(); this.view?.resize(Math.max(1, Math.round(r.width || innerWidth)), Math.max(1, Math.round(r.height || innerHeight))); }
   private loop = (now: number): void => {
-    if (this.gone || this.hidden || !this.ready) return; this.raf = requestAnimationFrame(this.loop); const ms = now - this.last; if (ms < 14) return; this.last = now; const v = this.view!, s = this.sim; // 120 Hz screens still run the world at 60
-    let dt = Math.min(0.1, ms / 1000) * this.timeScale; if (this.timeScale !== 1) { dt += this.debt; while (dt > 0.1) { s.update(0.1); dt -= 0.1; } this.debt = 0; } const r = s.reportOpen && !this.sheet; s.update(dt); if (r || (s.reportOpen && !this.sheet)) this.openReport();
+    if (this.gone || this.hidden || !this.ready) return; this.raf = requestAnimationFrame(this.loop); const ms = now - this.last; if (ms < (this.companion ? 30 : 14)) return; this.last = now; const v = this.view!, s = this.sim; // 120 Hz screens still run the world at 60
+    let dt = Math.min(0.1, ms / 1000) * this.timeScale; if (this.timeScale !== 1) { dt += this.debt; while (dt > 0.1) { s.update(0.1); dt -= 0.1; } this.debt = 0; } const r = s.reportOpen && !this.sheet; this.companion?.update(dt); s.update(dt); if (r || (s.reportOpen && !this.sheet)) this.openReport();
     v.update(s.paused ? 0 : Math.min(0.1, dt)); this.hud?.update(ms / 1000); this.host.audio.update(dt); this.host.bridge.update(dt); v.render(ms);
     if (this.perfEl && (this.perfT -= dt) < 0) { this.perfT = 1; const p = v.perf(); this.perfEl.textContent = `${p.fps} fps  ${p.ms} ms  x${p.scale} ${p.quality}\n${p.calls} draws  ${(p.triangles / 1000).toFixed(0)}k tris\n${p.textureMB} MB tex  load ${(p.loadMs / 1000).toFixed(1)} s`; }
   };

@@ -14,7 +14,7 @@ const POM: Record<string, [number[], number]> = { bezik: [[0, 1, 2, 3], 0.94], e
  */
 export class Audio {
   ctx: AudioContext | null = null; private out!: GainNode; private room!: ConvolverNode; private wet!: GainNode; private nbuf!: AudioBuffer; private brown!: AudioBuffer; enabled = true;
-  private motor: { o: OscillatorNode; o2: OscillatorNode; g: GainNode } | null = null; private loops: { music?: GainNode } = {}; private loopSrc: AudioScheduledSourceNode[] = []; private musicT = 0; private sim: Simulation | null = null; private offs: (() => void)[] = []; private step = 0; private clips = new Map<string, AudioBuffer>(); private asked = new Set<string>(); private line: { s: AudioBufferSourceNode; g: GainNode; end: number } | null = null; private said = false; private dropT = 0; private pawT = 0; private duck = 0; private tracks: { theme?: GainNode; song?: GainNode; pant?: GainNode; pan?: StereoPannerNode } = {};
+  private motor: { o: OscillatorNode; o2: OscillatorNode; g: GainNode } | null = null; private loops: { music?: GainNode } = {}; private loopSrc: AudioScheduledSourceNode[] = []; private musicT = 0; private sim: Simulation | null = null; private offs: (() => void)[] = []; private step = 0; private clips = new Map<string, AudioBuffer>(); private asked = new Set<string>(); private line: { s: AudioBufferSourceNode; g: GainNode; end: number } | null = null; /** background music; off when the page is only a camera picture */ theme = true; private said = false; private dropT = 0; private pawT = 0; private duck = 0; private tracks: { theme?: GainNode; song?: GainNode; pant?: GainNode; pan?: StereoPannerNode } = {};
   /** Browsers only allow sound after a touch; call from a pointer handler. */
   unlock(make?: () => AudioContext): void {
     if (this.ctx) { if (this.ctx.state === 'suspended' && this.enabled) void this.ctx.resume(); return; }
@@ -74,8 +74,8 @@ export class Audio {
   }
   /** Background theme, the song the Music button plays on WIM-Z, and the nearest Doberman's breath. */
   private music(s: Simulation, t: number, dt: number): void {
-    const big = s.env.id === 'mansion', T = this.tracks; this.duck -= dt; this.track('theme', `theme_${s.env.id}`); if (s.music) { this.want('classical'); this.track('song', 'classical'); }
-    const h = (s.clock.now / 60) % 24, late = !big && (h >= 20 || h < 6) ? 0.45 : 1, low = this.duck > 0 ? 0.4 : 1; T.theme?.gain.setTargetAtTime(s.music ? 0 : (big ? 0.3 : 0.21) * late * low, t, low < 1 ? 0.12 : 0.6); T.song?.gain.setTargetAtTime(s.music ? 0.42 * low : 0, t, low < 1 ? 0.12 : 0.6);
+    const big = s.env.id === 'mansion', T = this.tracks; this.duck -= dt; if (this.theme) this.track('theme', `theme_${s.env.id}`); if (s.music) { this.want('classical'); this.track('song', 'classical'); }
+    const h = (s.clock.now / 60) % 24, late = !big && (h >= 20 || h < 6) ? 0.45 : 1, low = this.duck > 0 ? 0.4 : 1; T.theme?.gain.setTargetAtTime(s.music || !this.theme ? 0 : (big ? 0.3 : 0.21) * late * low, t, low < 1 ? 0.12 : 0.6); T.song?.gain.setTargetAtTime(s.music ? 0.42 * low : 0, t, low < 1 ? 0.12 : 0.6);
     if (!big) return; this.track('pant', 'z_pant'); const l = s.lens(); let g = 0, a = 0; for (const d of s.dogs) { if (d.barking || d.eating || d.snarl > 0.3 || d.asleep) continue; const q = Math.hypot(d.x - l.x, d.z - l.z), v = clamp(1 - q / 4.5, 0, 1) ** 1.5 * (s.world.sees(l.x, l.z, d.x, d.z, 1.5, soft) ? 1 : 0.3); if (v > g) { g = v; a = Math.atan2(d.x - l.x, d.z - l.z) - l.yaw; } }
     T.pant?.gain.setTargetAtTime(g * 0.4, t, 0.35); T.pan?.pan.setTargetAtTime(clamp(-Math.sin(a) * 0.7, -1, 1), t, 0.2);
   }

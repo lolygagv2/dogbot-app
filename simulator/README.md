@@ -21,6 +21,7 @@ Desktop keys: WASD or arrows drive, Escape pauses. Address options:
 | `lang=en\|ko` | Language |
 | `env=apartment\|mansion` | Skip the chooser |
 | `mode=free` | With `env`: Free Explore |
+| `embed=1` | With `env`: the small camera picture on the app's sample-data home screen. No controls; WIM-Z keeps a dog in view by itself |
 | `q=low\|medium\|high` | Fix the graphics quality |
 | `seed=7` | Same dogs' choices every time |
 | `mute=1`, `perf=1` | No sound; show frame time and memory |

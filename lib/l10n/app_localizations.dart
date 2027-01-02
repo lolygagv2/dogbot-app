@@ -4130,6 +4130,24 @@ abstract class AppLocalizations {
   /// **'Browse the app with sample data'**
   String get loginSampleData;
 
+  /// No description provided for @demoDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Drive'**
+  String get demoDrive;
+
+  /// No description provided for @demoVideoSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get demoVideoSimulated;
+
+  /// No description provided for @homeDemoRobot.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated WIM-Z'**
+  String get homeDemoRobot;
+
   /// No description provided for @simulatorTileTitle.
   ///
   /// In en, this message translates to:

@@ -20,6 +20,17 @@ class SimWebSocketClient implements WebSocketClient {
 
   static const String deviceId = 'simulator';
 
+  /// The simulated dogs. Any other dog id belongs to the real account and is
+  /// not passed on.
+  static const Map<String, String> dogs = {
+    'bezik': 'Bezik',
+    'elsa': 'Elsa',
+    'teddy': 'Teddy',
+  };
+
+  /// Called for a command sent while no simulator page is running.
+  void Function(String command, Map<String, dynamic> data)? onUnsent;
+
   final SimulatorBridge _bridge;
   late final StreamSubscription<SimulatorMessage> _sub;
   final _states = StreamController<WsConnectionState>.broadcast();
@@ -28,6 +39,7 @@ class SimWebSocketClient implements WebSocketClient {
   SimulatedRobotState? _robot;
 
   SimulatedRobotState? get robot => _robot;
+  final Map<String, DateTime> _barkShown = {};
 
   // ---- state and streams ------------------------------------------------
   @override
@@ -122,7 +134,10 @@ class SimWebSocketClient implements WebSocketClient {
   final Map<String, String> _awaiting = {};
 
   void _forward(String command, Map<String, dynamic> data, [String? id]) {
-    if (_state != WsConnectionState.connected) return;
+    if (_state != WsConnectionState.connected) {
+      onUnsent?.call(command, data);
+      return;
+    }
     if (id != null) _awaiting[id] = command;
     _bridge.command(command, data, id);
   }
@@ -137,19 +152,22 @@ class SimWebSocketClient implements WebSocketClient {
       sendCommand('servo', {'pan': pan, 'tilt': tilt});
   @override
   void sendServoCenter() => sendCommand('servo_center');
-  // Dog ids belong to the real account, so they are not passed on.
+  Map<String, dynamic> _dog(String? id) =>
+      dogs.containsKey(id) ? {'dog': id} : const {};
   @override
   void sendTreatCommand({String? dogId, String? dogName}) =>
       sendCommand('dispense_treat');
   @override
-  void sendCallDog({String? dogId, String? dogName}) => sendCommand('call_dog');
+  void sendCallDog({String? dogId, String? dogName}) => 
+      sendCommand('call_dog', _dog(dogId));
   @override
   void sendForceTrick(String trick,
           {String? dogId, String? dogName, bool replace = false}) =>
-      sendCommand('force_trick', {'trick': trick});
+      sendCommand('force_trick', {'trick': trick, ..._dog(dogId)});
   @override
   void sendPlayVoice(String voiceType, {String? dogId}) =>
-      sendCommand('play_voice', {'voice_type': voiceType});
+      sendCommand('play_voice', {'voice_type': voiceType, ..._dog(dogId)});
+
   /// The recording itself never leaves the app.
   @override
   void sendAudioMessage(String base64Data, String format, int durationMs) =>
@@ -179,6 +197,32 @@ class SimWebSocketClient implements WebSocketClient {
     if (!_events.isClosed) _events.add(WsEvent(type: type, data: data));
   }
 
+  /// One feed entry per spell of barking, not one per bark.
+  void _bark(String? id, {required bool growl}) {
+    if (id == null || growl) return;
+    _emit('bark', {'simulated': true, 'dog_name': dogs[id] ?? id});
+    final now = DateTime.now(), last = _barkShown[id];
+    _barkShown[id] = now;
+    if (last != null && now.difference(last) < const Duration(seconds: 8)) {
+      return;
+    }
+    _emit('event', {
+      'simulated': true,
+      'event_type': 'barking',
+      'dog_id': id,
+      'dog_name': dogs[id] ?? id,
+      'details': dogs[id] ?? id,
+    });
+  }
+
+  /// Readings shown before the page has started.
+  void seed() => _emit('status', {
+        'simulated': true,
+        'battery': 100,
+        'treats_remaining': 33,
+        'treat_capacity': 33,
+      });
+
   void _onMessage(SimulatorMessage m) {
     final d = m.data;
     switch (m.kind) {
@@ -189,6 +233,9 @@ class SimWebSocketClient implements WebSocketClient {
       case 'state':
         final r = SimulatedRobotState.tryParse(d['state']);
         if (r == null) return;
+        if (_robot?.music != r.music) {
+          _emit('audio_state', {'simulated': true, 'playing': r.music});
+        }
         _robot = r;
         _emit('status', {
           'simulated': true,
@@ -198,6 +245,7 @@ class SimWebSocketClient implements WebSocketClient {
           'treat_capacity': r.treatsCapacity,
           'mode': r.mode,
           'dog_detected': r.dogsInView.isNotEmpty,
+          if (r.behavior != null) 'behavior': r.behavior,
         });
       case 'ack':
         final id = d['id']?.toString();
@@ -215,8 +263,13 @@ class SimWebSocketClient implements WebSocketClient {
         switch (d['name']) {
           case 'treat.dispensed':
             _emit('treat_dispensed', {'simulated': true, 'remaining': e['left']});
+            _emit('reward', {
+              'simulated': true,
+              'subtype': 'treat_dispensed',
+              'treats_remaining': e['left'],
+            });
           case 'bark':
-            _emit('bark', {'simulated': true, 'dog_name': e['dog']});
+            _bark(e['dog']?.toString(), growl: e['growl'] == true);
           case 'mode':
             _emit('mode', {'simulated': true, 'mode': e['mode']});
         }

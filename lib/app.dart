@@ -29,6 +29,7 @@ import 'domain/providers/webrtc_provider.dart';
 import 'presentation/screens/auth/forgot_password_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/simulator/simulator_screen.dart';
+import 'presentation/widgets/demo/demo_home_scope.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/drive/drive_screen.dart';
@@ -128,6 +129,11 @@ GoRouter _buildRouter(WidgetRef ref, Listenable refreshListenable) => GoRouter(
         return '/login';
       }
     }
+    // Demo: there is no robot to drive or coach, so these open the 3D game.
+    if ((path == '/drive' || path == '/coach') &&
+        ref.read(connectionProvider).isDemoMode) {
+      return SimulatorScreen.path;
+    }
     return null;
   },
   routes: [
@@ -184,7 +190,7 @@ GoRouter _buildRouter(WidgetRef ref, Listenable refreshListenable) => GoRouter(
           GoRoute(
             path: '/home',
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: HomeScreen(),
+              child: DemoHomeScope(child: HomeScreen()),
             ),
           ),
         ]),

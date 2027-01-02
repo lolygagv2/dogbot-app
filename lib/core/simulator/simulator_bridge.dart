@@ -11,7 +11,11 @@ class SimulatedRobotState {
   final double pan;
   final double tilt;
   final bool nightVision;
+  final bool music;
   final List<String> dogsInView;
+
+  /// What the nearest dog in the picture is doing; null without one.
+  final String? behavior;
 
   const SimulatedRobotState({
     required this.battery,
@@ -22,7 +26,9 @@ class SimulatedRobotState {
     required this.pan,
     required this.tilt,
     required this.nightVision,
+    this.music = false,
     required this.dogsInView,
+    this.behavior,
   });
 
   static SimulatedRobotState? tryParse(Object? v) {
@@ -39,6 +45,8 @@ class SimulatedRobotState {
       pan: d('pan'),
       tilt: d('tilt'),
       nightVision: v['night_vision'] == true,
+      music: v['music'] == true,
+      behavior: v['behavior']?.toString(),
       dogsInView: dogs is List ? [for (final n in dogs) n.toString()] : const [],
     );
   }
@@ -86,7 +94,13 @@ class SimulatorBridge {
     _messages.add(m);
   }
 
-  void reset() => _ready = false;
+  /// The page is gone (closed or reloading). Listeners see the session end.
+  void reset() {
+    if (_ready && !_closed) {
+      _messages.add(const SimulatorMessage('session', {'env': null}));
+    }
+    _ready = false;
+  }
 
   void post(Map<String, dynamic> message) {
     if (!_ready || _closed) return;
@@ -111,6 +125,8 @@ class SimulatorBridge {
       post({'t': 'lifecycle', 'state': paused ? 'paused' : 'resumed'});
 
   void back() => post({'t': 'back'});
+
+  void sound(bool on) => post({'t': 'sound', 'on': on});
 
   void insets(
           {required double top,

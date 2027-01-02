@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../data/models/dog_profile.dart';
 import '../../../domain/providers/connection_mode_provider.dart';
+import '../../../domain/providers/demo_robot_provider.dart';
 import '../../../domain/providers/device_provider.dart';
 import '../../../domain/providers/dog_profiles_provider.dart';
 import '../../../domain/providers/guardian_events_provider.dart';
@@ -14,6 +15,7 @@ import '../../../domain/providers/mode_provider.dart';
 import '../../../domain/providers/robot_state_provider.dart';
 import '../../../domain/providers/telemetry_provider.dart';
 import '../../../l10n/l10n.dart';
+import '../../widgets/demo/demo_trick_bar.dart';
 import '../../widgets/video/smart_video_view.dart';
 import '../../widgets/video/audio_mute_toggle.dart';
 import '../../widgets/status/battery_indicator.dart';
@@ -40,7 +42,13 @@ class HomeScreen extends ConsumerWidget {
     // is stale and MUST NOT be shown — it can name a DIFFERENT robot than the
     // one we're physically connected to. Show a neutral local label instead.
     final isLocal = ref.watch(isLocalModeProvider);
-    final displayName = isLocal ? context.l10n.homeLocalRobot : deviceId;
+    // Set only inside the demo's own provider world (DemoHomeScope).
+    final isDemo = ref.watch(demoRobotProvider) != null;
+    final displayName = isDemo
+        ? context.l10n.homeDemoRobot
+        : isLocal
+            ? context.l10n.homeLocalRobot
+            : deviceId;
     // Build 132: "paired" = a robot was actually selected/saved, NOT
     // deviceId != defaultDeviceId — the placeholder equals a real robot's id
     // (wimz_robot_01), so that comparison misread it as "no robot".
@@ -50,6 +58,8 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const _DogSelector(),
+        // Avatar plus the arrow shown with two or more dogs.
+        leadingWidth: ref.watch(dogProfilesProvider).length > 1 ? 72 : null,
         titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,87 +97,120 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(width: 16),
         ],
       ),
-      body: OrientationBuilder(
-        builder: (context, orientation) {
-          final isLandscape = orientation == Orientation.landscape;
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final isLandscape = box.maxWidth > box.maxHeight;
+          // A phone on its side is too low for picture and controls on top of
+          // each other, so they go side by side.
+          final sideBySide = isLandscape && box.maxHeight < 480;
+          final silentGuardian =
+              ref.watch(modeStateProvider).currentMode ==
+                  RobotMode.silentGuardian;
 
-          return Column(
+          final video = Container(
+          color: w.brandInk,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const SmartVideoView(),
+
+              // Detection overlay (hidden during mission)
+              if (telemetry.dogDetected && !ref.watch(missionsProvider).hasActiveMission)
+                Positioned(
+                  top: 16,
+                  left: 16,
+                  child: IgnorePointer(
+                    child: _DetectionChip(
+                      behavior: telemetry.currentBehavior,
+                      confidence: telemetry.confidence,
+                    ),
+                  ),
+                ),
+
+              // Unknown dog prompt — detected ArUco with no profile
+              _UnknownDogBanner(),
+
+              // Mission progress overlay
+              const MissionProgressOverlay(),
+
+              // Audio mute toggle (bottom-right)
+              const Positioned(
+                bottom: 16,
+                right: 16,
+                child: AudioMuteToggle(),
+              ),
+            ],
+          ),
+        );
+
+          final status = <Widget>[
+            // Mode row — ALWAYS visible so user can always exit any mode
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: _ModeRow(),
+            ),
+            // Robot reports mode sleep
+            if (ref.watch(robotAsleepProvider)) const _AsleepBanner(),
+            if (isDemo &&
+                ref.watch(modeStateProvider).currentMode == RobotMode.coach)
+              const DemoTrickBar(),
+            // AI voice status / last exchange (collapsed when idle)
+            if (!isDemo) const AskWimzBanner(),
+          ];
+          const actions = SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: QuickActions(),
+          );
+
+          // One Flex with the picture always second: turning the phone must
+          // not rebuild a running video.
+          return Flex(
+            direction: sideBySide ? Axis.horizontal : Axis.vertical,
             children: [
               // Dog Identity v1: an assistant's temporary dog override,
               // directly below the dog picker. Draws nothing unless the
               // relay reports dog_identity_enabled and a live override.
-              const DogOverrideBanner(),
+              if (sideBySide)
+                const SizedBox.shrink()
+              else
+                const DogOverrideBanner(),
               // Video stream — fills available space
               Expanded(
-                flex: isLandscape ? 4 : 5,
-                child: Container(
-                  color: w.brandInk,
-                  child: Stack(
-                    fit: StackFit.expand,
+                flex: isLandscape && !sideBySide ? 4 : 5,
+                child: video,
+              ),
+              if (sideBySide)
+                SizedBox(
+                  width: (box.maxWidth * 0.5).clamp(0.0, 400.0),
+                  child: Column(
                     children: [
-                      const SmartVideoView(),
-
-                      // Detection overlay (hidden during mission)
-                      if (telemetry.dogDetected && !ref.watch(missionsProvider).hasActiveMission)
-                        Positioned(
-                          top: 16,
-                          left: 16,
-                          child: IgnorePointer(
-                            child: _DetectionChip(
-                              behavior: telemetry.currentBehavior,
-                              confidence: telemetry.confidence,
-                            ),
-                          ),
-                        ),
-
-                      // Unknown dog prompt — detected ArUco with no profile
-                      _UnknownDogBanner(),
-
-                      // Mission progress overlay
-                      const MissionProgressOverlay(),
-
-                      // Audio mute toggle (bottom-right)
-                      const Positioned(
-                        bottom: 16,
-                        right: 16,
-                        child: AudioMuteToggle(),
-                      ),
+                      const DogOverrideBanner(),
+                      ...status,
+                      Expanded(
+                          child:
+                              silentGuardian ? const EventFeed() : actions),
                     ],
                   ),
-                ),
-              ),
-
-              // Mode row — ALWAYS visible so user can always exit any mode
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                child: _ModeRow(),
-              ),
-              // Robot reports mode sleep
-              if (ref.watch(robotAsleepProvider)) const _AsleepBanner(),
-              // AI voice status / last exchange (collapsed when idle)
-              const AskWimzBanner(),
-
-              // Controls area (below mode row)
-              if (ref.watch(modeStateProvider).currentMode == RobotMode.silentGuardian)
-                Expanded(
-                  flex: isLandscape ? 1 : 3,
-                  child: const EventFeed(),
                 )
-              else if (isLandscape)
-                // Landscape: compact bar with quick actions
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: const QuickActions(),
-                )
-              else
-                // Portrait: scrollable quick actions
-                Expanded(
-                  flex: 3,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              else ...[
+                ...status,
+                // Controls area (below mode row)
+                if (silentGuardian)
+                  Expanded(
+                    flex: isLandscape ? 1 : 3,
+                    child: const EventFeed(),
+                  )
+                else if (isLandscape)
+                  // Tablet on its side: compact bar with quick actions
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: const QuickActions(),
-                  ),
-                ),
+                  )
+                else
+                  // Portrait: scrollable quick actions
+                  const Expanded(flex: 3, child: actions),
+              ],
             ],
           );
         },
@@ -613,7 +656,9 @@ class _ModeRow extends ConsumerWidget {
         // (relay voice agent). Lives here so it's reachable in EVERY mode —
         // the quick-actions Talk button below is the 5-s sound bite for the
         // dog and disappears in Silent Guardian.
-        HoldToTalkButton(size: 42, label: l.homeAiShort),
+        // Needs the microphone and the relay, which the demo never uses.
+        if (ref.watch(demoRobotProvider) == null)
+          HoldToTalkButton(size: 42, label: l.homeAiShort),
       ],
     );
   }
@@ -693,6 +738,8 @@ class _ModeRow extends ConsumerWidget {
         return;
       case RobotMode.coach:
         notifier.setMode(mode, reason: 'dropdown');
+        // Demo: the trick buttons appear under the picture instead.
+        if (ref.read(demoRobotProvider) != null) return;
         context.push('/coach');
         return;
       case RobotMode.idle:
@@ -815,97 +862,105 @@ class _DogSelector extends ConsumerWidget {
     List<DogProfile> dogs,
     DogProfile? current,
   ) {
+    // The sheet opens above this screen; keep it in the same provider world.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final isDemo = ref.read(demoRobotProvider) != null;
     showModalBottomSheet(
       context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    context.l10n.homeSelectDog,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+      builder: (context) => UncontrolledProviderScope(
+        container: container,
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      context.l10n.homeSelectDog,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      context.push('/dogs/add');
-                    },
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(context.l10n.add),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            if (current == null)
-              ListTile(
-                dense: true,
-                leading: Icon(Icons.pets_outlined, color: context.wimz.inkMuted),
-                title: Text(
-                  context.l10n.dogSelectNone,
-                  style: TextStyle(color: context.wimz.inkMuted),
+                    if (!isDemo)
+                      TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        context.push('/dogs/add');
+                      },
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(context.l10n.add),
+                    ),
+                  ],
                 ),
               ),
-            ...dogs.map((dog) => ListTile(
-                  leading: _DogAvatar(profile: dog, size: 44),
-                  title: Text(dog.name),
-                  subtitle: dog.isPlaceholder
-                      ? Text(context.l10n.dogNameYourDog,
-                          style: TextStyle(color: Theme.of(context).colorScheme.primary))
-                      : dog.breed != null && dog.breed!.isNotEmpty
-                          ? Text(dog.breed!)
-                          : dog.color != DogColor.mixed
-                              ? Text(dog.color.localizedLabel(context.l10n))
-                              : null,
-                  trailing: current?.id == dog.id
-                      ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
-                      : null,
-                  onTap: () {
-                    ref.read(selectedDogProvider.notifier).selectDog(dog);
-                    Navigator.pop(context);
-                  },
-                )),
-            // ROBOT-STATE v2: the relay holds the selection until the
-            // robot has confirmed it.
-            Consumer(builder: (context, ref, _) {
-              Widget note(IconData icon, String text) => Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Row(
-                      children: [
-                        Icon(icon, size: 16, color: context.wimz.inkMuted),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            text,
-                            style: TextStyle(
-                                fontSize: 13, color: context.wimz.inkMuted),
+              const Divider(height: 1),
+              if (current == null)
+                ListTile(
+                  dense: true,
+                  leading: Icon(Icons.pets_outlined, color: context.wimz.inkMuted),
+                  title: Text(
+                    context.l10n.dogSelectNone,
+                    style: TextStyle(color: context.wimz.inkMuted),
+                  ),
+                ),
+              ...dogs.map((dog) => ListTile(
+                    leading: _DogAvatar(profile: dog, size: 44),
+                    title: Text(dog.name),
+                    subtitle: dog.isPlaceholder
+                        ? Text(context.l10n.dogNameYourDog,
+                            style: TextStyle(color: Theme.of(context).colorScheme.primary))
+                        : dog.breed != null && dog.breed!.isNotEmpty
+                            ? Text(dog.breed!)
+                            : dog.color != DogColor.mixed
+                                ? Text(dog.color.localizedLabel(context.l10n))
+                                : null,
+                    trailing: current?.id == dog.id
+                        ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+                        : null,
+                    onTap: () {
+                      ref.read(selectedDogProvider.notifier).selectDog(dog);
+                      Navigator.pop(context);
+                    },
+                  )),
+              // ROBOT-STATE v2: the relay holds the selection until the
+              // robot has confirmed it.
+              if (!isDemo)
+                Consumer(builder: (context, ref, _) {
+                Widget note(IconData icon, String text) => Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Row(
+                        children: [
+                          Icon(icon, size: 16, color: context.wimz.inkMuted),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              text,
+                              style: TextStyle(
+                                  fontSize: 13, color: context.wimz.inkMuted),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-              // Local / AP (no relay): the selection is the app's own.
-              if (ref.watch(isLocalRobotLinkProvider)) {
-                return note(Icons.wifi_off, context.l10n.dogSelectOfflineNote);
-              }
-              final rs = ref.watch(robotStateProvider);
-              if (rs == null ||
-                  rs.selectedDogId == null ||
-                  rs.selectedDogApplied) {
-                return const SizedBox.shrink();
-              }
-              return note(Icons.schedule, context.l10n.dogSelectWillApply);
-            }),
-            const SizedBox(height: 8),
-          ],
+                        ],
+                      ),
+                    );
+                // Local / AP (no relay): the selection is the app's own.
+                if (ref.watch(isLocalRobotLinkProvider)) {
+                  return note(Icons.wifi_off, context.l10n.dogSelectOfflineNote);
+                }
+                final rs = ref.watch(robotStateProvider);
+                if (rs == null ||
+                    rs.selectedDogId == null ||
+                    rs.selectedDogApplied) {
+                  return const SizedBox.shrink();
+                }
+                return note(Icons.schedule, context.l10n.dogSelectWillApply);
+              }),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
