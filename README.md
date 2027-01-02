@@ -35,6 +35,10 @@ lib/
 - **Missions**: Start/stop training sessions
 - **Settings**: View robot status, disconnect
 
+## 3D demo
+
+The interactive simulator lives in [`simulator/`](simulator/README.md). Run `npm run build` there after changing it; the app ships `assets/simulator`.
+
 ## Dependencies
 
 - `flutter_riverpod` - State management
