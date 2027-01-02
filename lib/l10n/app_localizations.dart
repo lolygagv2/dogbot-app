@@ -4118,6 +4118,54 @@ abstract class AppLocalizations {
   /// **'Demo Mode'**
   String get loginDemoMode;
 
+  /// No description provided for @loginTry3dDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the 3D demo'**
+  String get loginTry3dDemo;
+
+  /// No description provided for @loginSampleData.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the app with sample data'**
+  String get loginSampleData;
+
+  /// No description provided for @simulatorTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3D demo'**
+  String get simulatorTileTitle;
+
+  /// No description provided for @simulatorTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive a simulated WIM-Z. Your robot is not used.'**
+  String get simulatorTileSubtitle;
+
+  /// No description provided for @simulatorUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The 3D demo could not start'**
+  String get simulatorUnavailableTitle;
+
+  /// No description provided for @simulatorUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other apps and try again. Your phone may also need a system or WebView update.'**
+  String get simulatorUnavailableBody;
+
+  /// No description provided for @simulatorTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get simulatorTryAgain;
+
+  /// No description provided for @simulatorBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get simulatorBack;
+
   /// No description provided for @loginSignIn.
   ///
   /// In en, this message translates to:

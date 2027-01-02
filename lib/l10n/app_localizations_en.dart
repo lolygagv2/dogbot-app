@@ -2325,6 +2325,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginDemoMode => 'Demo Mode';
 
   @override
+  String get loginTry3dDemo => 'Try the 3D demo';
+
+  @override
+  String get loginSampleData => 'Browse the app with sample data';
+
+  @override
+  String get simulatorTileTitle => '3D demo';
+
+  @override
+  String get simulatorTileSubtitle =>
+      'Drive a simulated WIM-Z. Your robot is not used.';
+
+  @override
+  String get simulatorUnavailableTitle => 'The 3D demo could not start';
+
+  @override
+  String get simulatorUnavailableBody =>
+      'Close other apps and try again. Your phone may also need a system or WebView update.';
+
+  @override
+  String get simulatorTryAgain => 'Try again';
+
+  @override
+  String get simulatorBack => 'Back';
+
+  @override
   String get loginSignIn => 'Sign In';
 
   @override

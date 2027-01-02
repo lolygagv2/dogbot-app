@@ -310,6 +310,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           _SectionHeader(l.settingsSectionDemo),
           ListTile(
+            leading: const Icon(Icons.play_circle_outline),
+            title: Text(l.simulatorTileTitle),
+            subtitle: Text(l.simulatorTileSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/simulator'),
+          ),
+          ListTile(
             leading: Icon(Icons.cast, color: Theme.of(context).colorScheme.primary),
             title: Text(l.demoViewTitle),
             subtitle: Text(l.demoViewSubtitle),

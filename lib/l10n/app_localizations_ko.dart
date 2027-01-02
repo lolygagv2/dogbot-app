@@ -2251,6 +2251,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loginDemoMode => '데모 모드';
 
   @override
+  String get loginTry3dDemo => '3D 데모 체험하기';
+
+  @override
+  String get loginSampleData => '샘플 데이터로 앱 둘러보기';
+
+  @override
+  String get simulatorTileTitle => '3D 데모';
+
+  @override
+  String get simulatorTileSubtitle => '가상의 WIM-Z를 운전해 보세요. 실제 로봇은 사용되지 않습니다.';
+
+  @override
+  String get simulatorUnavailableTitle => '3D 데모를 시작할 수 없습니다';
+
+  @override
+  String get simulatorUnavailableBody =>
+      '다른 앱을 닫고 다시 시도해 주세요. 휴대폰 시스템이나 WebView 업데이트가 필요할 수도 있습니다.';
+
+  @override
+  String get simulatorTryAgain => '다시 시도';
+
+  @override
+  String get simulatorBack => '뒤로';
+
+  @override
   String get loginSignIn => '로그인';
 
   @override

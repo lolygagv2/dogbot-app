@@ -92,6 +92,11 @@ dependencies:
     sdk: flutter
   wakelock_plus: ^1.2.5            # Keep screen on in drive mode
   uuid: ^4.3.3                     # UUID generation for schedules
+  # 3D demo (simulator/)
+  webview_flutter: ^4.14.1          # Shows the packaged simulator page
+  webview_flutter_wkwebview: ^3.25.1   # iOS: inline preview video
+  webview_flutter_android: ^4.12.0  # Android: sound without a second tap
+  url_launcher: ^6.3.2              # "Meet the real WIM-Z" opens the browser
 
 dependency_overrides:
   record_linux: ^1.2.1
@@ -125,6 +130,13 @@ flutter:
     - assets/animations/    # For Rive/Lottie files
     # - assets/fonts/
     - assets/markers/aruco_4x4_1000/    # DICT_4X4_1000 markers (IDs 0–999 bundled, Build 109)
+    # 3D simulator, built from simulator/ by `npm run build` (do not edit by hand)
+    - assets/simulator/
+    - assets/simulator/app/
+    - assets/simulator/assets/
+    - assets/simulator/basis/
+    - assets/simulator/brand/
+    - assets/simulator/media/
 
   # fonts:
   #   - family: SpaceMono

@@ -28,6 +28,7 @@ import 'domain/providers/voice_commands_provider.dart';
 import 'domain/providers/webrtc_provider.dart';
 import 'presentation/screens/auth/forgot_password_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
+import 'presentation/screens/simulator/simulator_screen.dart';
 import 'presentation/screens/splash_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/drive/drive_screen.dart';
@@ -79,7 +80,13 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Paths reachable while signed out. Anything else is bounced to /login
 /// by the router's redirect guard when authProvider says !isAuthenticated.
-const _publicPaths = <String>{'/', '/login', '/demo', '/forgot-password'};
+const _publicPaths = <String>{
+  '/',
+  '/login',
+  '/demo',
+  '/forgot-password',
+  SimulatorScreen.path,
+};
 
 /// Builds the app router. Lives inside [_WimzAppState] so the redirect can
 /// read the current auth state from Riverpod. [refreshListenable] is bumped
@@ -140,6 +147,12 @@ GoRouter _buildRouter(WidgetRef ref, Listenable refreshListenable) => GoRouter(
     GoRoute(
       path: '/demo',
       builder: (context, state) => const _DemoModeEntry(),
+    ),
+
+    // 3D product simulator (public, full screen, no robot involved)
+    GoRoute(
+      path: SimulatorScreen.path,
+      builder: (context, state) => const SimulatorScreen(),
     ),
 
     // Password recovery (public — reachable while signed out)

@@ -12,6 +12,9 @@
     <domain-config cleartextTrafficPermitted="true">
         <!-- Robot AP gateway -->
         <domain includeSubdomains="false">192.168.4.1</domain>
+        <!-- The in-app 3D demo: files bundled in the app, served to its own
+             WebView over loopback (SimulatorAssetServer). -->
+        <domain includeSubdomains="false">127.0.0.1</domain>
         <!-- Common home-LAN gateways (robot on the user's wifi, not its own AP) -->
         <domain includeSubdomains="true">192.168.0.0</domain>
         <domain includeSubdomains="true">192.168.1.0</domain>

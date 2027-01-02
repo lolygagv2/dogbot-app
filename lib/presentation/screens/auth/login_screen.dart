@@ -311,10 +311,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
 
-                  // 3. Demo Mode
+                  // 3. 3D product demo (simulated robot, no account needed)
+                  TextButton.icon(
+                    onPressed: () => context.push('/simulator'),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: Text(context.l10n.loginTry3dDemo),
+                  ),
+                  // 4. Demo Mode: the app itself with sample data
                   TextButton(
                     onPressed: () => context.go('/demo'),
-                    child: Text(context.l10n.loginDemoMode),
+                    child: Text(context.l10n.loginSampleData),
                   ),
                 ],
 
