@@ -4,12 +4,13 @@ import { Session, Prefs, SessionHost } from './app/session.mts';
 import { Audio } from './audio/audio.mts';
 import { HostBridge } from './bridge/bridge.mts';
 import { setLocale } from './i18n/index.mts';
+import { multitouch } from './ui/multitouch.mts';
 import { EnvId, selection } from './ui/screens.mts';
 /**
  * Entry page. Query: lang=en|ko, env=apartment|mansion (start at once), mode=free,
  * q=low|medium|high, seed=n, mute=1, perf=1, cta=<path or https url for websites>.
  */
-const q = new URLSearchParams(location.search), app = document.getElementById('app')!; setLocale(q.get('lang') ?? navigator.language);
+const q = new URLSearchParams(location.search), app = document.getElementById('app')!; setLocale(q.get('lang') ?? navigator.language); multitouch(app);
 const bridge = new HostBridge(), audio = new Audio(); const analytics = new LocalAnalytics({ track: (event) => { bridge.send({ t: 'analytics', event }); (window as unknown as { wimzAnalytics?: AnalyticsSink }).wimzAnalytics?.track(event); } });
 const qq = q.get('q'), prefs: Prefs = { sound: q.get('mute') !== '1', quality: qq === 'low' || qq === 'medium' || qq === 'high' ? qq : 'auto', seed: Number(q.get('seed')) || 1 + Math.floor(Math.random() * 1e6), perf: q.get('perf') === '1' }; audio.enabled = prefs.sound;
 let session: Session | null = null, pick: ReturnType<typeof selection> | null = null; const exit = bridge.hosted ? (): void => { clear(); bridge.send({ t: 'exit' }); } : null;
