@@ -28,7 +28,7 @@ const POSES: Record<'pom' | 'dobe', Record<Posture, Pose>> = {
     sleep: P({ hy: 0.43, pitch: 0.10, bend: 0.10, roll: 0.10, curl: 0.34, neck: 1.02, head: -0.28, fz: 0.30, hzf: 0.34, spread: 0.14, hock: 1.0 }),
     bow: P({ hy: 1.04, pitch: 0.50, bend: 0.10, neck: -0.75, head: -0.1, fz: 0.36, hzf: -0.06 }),
     eat: P({ hy: 1.0, pitch: 0.42, bend: 0.12, neck: 1.42, head: 0.30, fz: 0.20 }),
-    stalk: P({ hy: 0.90, pitch: 0.06, neck: 0.55, head: -0.35 }),
+    stalk: P({ hy: 0.90, pitch: 0.06, neck: 0.55, head: 0.02 }),
   },
   dobe: {
     stand: P({}),
@@ -38,7 +38,7 @@ const POSES: Record<'pom' | 'dobe', Record<Posture, Pose>> = {
     sleep: P({ hy: 0.245, pitch: 0.02, bend: 0.06, roll: 0.06, curl: 0.20, neck: 1.42, head: -0.80, fz: 0.50, hzf: 0.36, spread: 0.12, hock: 1.0 }),
     bow: P({ hy: 1.02, pitch: 0.52, bend: 0.10, neck: -0.70, head: -0.05, fz: 0.34 }),
     eat: P({ hy: 0.98, pitch: 0.40, bend: 0.14, neck: 1.72, head: 0.10, fz: 0.26 }),
-    stalk: P({ hy: 0.88, pitch: 0.05, neck: 0.92, head: -0.50, crouch: 1 }),
+    stalk: P({ hy: 0.88, pitch: 0.05, neck: 0.92, head: 0.04, crouch: 1 }),
   },
 };
 
@@ -78,6 +78,8 @@ export class DogRig {
   private bark = 0; private shake = 0;
   private yaw = 0; private pit = 0; private tilt = 0; private wagPh = 0; private wagA = 0; private tailC = 0.5; private ear = 0.6; private mouth = 0; private lean = 0; private snarl = 0;
   lid = 0;
+  /** jump straight to the current posture instead of easing into it */
+  snap = false;
   /** world-space head position after the last update */
   readonly headPos = new V();
   readonly mouthPos = new V();

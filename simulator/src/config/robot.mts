@@ -29,5 +29,5 @@ export const ROBOT: RobotConfig = {
   battery: { start: 100, idlePerHour: 6.2, perMetre: 0.045, chargePerHour: 40, low: 20 }, // [doc] 8-12 h run time, 2-3 h charge
   watchdog: 0.5, //                                           [doc] motors stop after 500 ms without a command
   guardian: { barks: 3, window: 6, quiet: 2.6, cooldown: 8 }, // [sim] shortened for the demo
-  ir: 2.4, //                                                 [sim] infrared strength
+  ir: 5.5, //                                                 [sim] infrared strength
 };

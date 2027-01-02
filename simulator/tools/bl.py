@@ -119,6 +119,12 @@ def cyl(name, c, r, h, material=None, n=24, r2=None, rot=(0, 0, 0), bevel=0., pa
     return o
 
 
+def fix_normals(o):
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
+    return o
+
+
 def lathe(name, c, prof, material=None, n=32, parent=None, rot=(0, 0, 0)):
     """prof: [(r, z)] bottom to top."""
     v, f = [], []
@@ -131,6 +137,8 @@ def lathe(name, c, prof, material=None, n=32, parent=None, rot=(0, 0, 0)):
             j = (i + 1) % n
             f.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
     o = obj(name, v, f, material, parent, True)
+    if prof[0][0] < .002 and prof[-1][0] < .002:  # closed solid
+        fix_normals(o)
     o.location, o.rotation_euler = c, rot
     return o
 

@@ -64,16 +64,16 @@ export function patchLit(mat: THREE.Material, kind: BakeKind, probe?: ProbeUnifo
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, G, probe ?? {});
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\n${VARY}${kind === 'vertex' ? 'attribute vec3 bake;\nvarying vec3 vBake;\n' : ''}`)
-      .replace('#include <fog_vertex>', `#include <fog_vertex>\n${WPOS}${kind === 'vertex' ? 'vBake = bake;\n' : ''}`);
+      .replace('#include <common>', `#include <common>\n${VARY}${kind === 'vertex' ? 'attribute vec3 bake;\ncentroid varying vec3 vBake;\n' : ''}${kind === 'map' ? 'centroid varying vec2 vLmC;\n' : ''}`)
+      .replace('#include <fog_vertex>', `#include <fog_vertex>\n${WPOS}${kind === 'vertex' ? 'vBake = bake;\n' : ''}${kind === 'map' ? 'vLmC = vLightMapUv;\n' : ''}`);
     const head = `${VARY}uniform vec3 uLm0, uLm1, uLm2, uIRPos;\nuniform float uIR, uTime;\n` +
-      (kind === 'vertex' ? 'varying vec3 vBake;\n' : '') +
+      (kind === 'vertex' ? 'centroid varying vec3 vBake;\n' : kind === 'map' ? 'centroid varying vec2 vLmC;\n' : '') +
       (kind === 'probe' ? 'uniform vec3 uUp, uDown, uKeyDir, uKeyCol;\n' : '');
     const gi = kind === 'probe'
       ? `{ float u_ = vWNor.y * 0.5 + 0.5;
            irradiance += mix(uDown, uUp, u_ * u_ * (3.0 - 2.0 * u_));
            irradiance += uKeyCol * max(dot(normalize(vWNor), uKeyDir) * 0.75 + 0.25, 0.0); }`
-      : `{ vec3 b_ = ${kind === 'map' ? 'texture2D(lightMap, vLightMapUv).rgb' : 'vBake'}; b_ *= b_;
+      : `{ vec3 b_ = ${kind === 'map' ? 'texture2D(lightMap, vLmC).rgb' : 'max(vBake, 0.0)'}; b_ *= b_;
            bakeL = uLm0 * b_.r + uLm1 * b_.g + uLm2 * b_.b; irradiance += bakeL; }`;
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${head}`)

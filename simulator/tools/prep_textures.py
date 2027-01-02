@@ -115,7 +115,7 @@ def damask():  # original wallpaper: mirrored foliate motif, aged
     m = ndimage.gaussian_filter(a.astype(np.float32), 1.1, mode='wrap')[..., None]
     age = fb(S, 130, 8)[..., None]
     st = fb(S, 30, 15)[..., None]
-    base, fg = hexc('#26342c'), hexc('#4d5a3c')
+    base, fg = hexc('#27342d'), hexc('#414f39')
     c = (base * (1 - m) + fg * m) * (.62 + .62 * age) * (.88 + .24 * st)
     c = c * (1 - .28 * np.clip(age * 2 - 1.25, 0, 1)) + hexc('#3a2c1a') * .28 * np.clip(age * 2 - 1.25, 0, 1)
     save('damask_d', c)
@@ -148,18 +148,18 @@ def rug_persian():
     red, navy, gold, ivory = map(hexc, ('#4e1214', '#141a2a', '#8a6a34', '#a8987a'))
     a = np.broadcast_to(red, (S, S, 3)).copy()
     r, t = np.hypot(x * 1.0, y * .8), np.arctan2(y, x)
-    fl = (np.sin(x * 46) * np.sin(y * 62) > .55) | (np.abs(np.sin(x * 23 + np.sin(y * 31))) < .07)
+    fl = (np.sin(x * 92) * np.sin(y * 124) > .55) | (np.abs(np.sin(x * 46 + np.sin(y * 62))) < .10)
     a[fl] = gold * .75
     med = r < .42 + .05 * np.cos(16 * t)
     a[med] = navy
-    a[med & (np.cos(r * 60) * np.cos(8 * t) > .35)] = ivory * .8
+    a[med & (np.cos(r * 130) * np.cos(16 * t) > .35)] = ivory * .8
     a[(np.abs(r - .42 - .05 * np.cos(16 * t)) < .012)] = gold
     a[r < .12 + .03 * np.cos(8 * t)] = red
     b = np.maximum(x, y)
     a[b > .74] = navy
     bd = (b > .78) & (b < .92)
-    a[bd & (np.sin(X * 90) * np.sin(Y * 90) > .25)] = red * 1.3
-    a[bd & (np.abs(np.sin(X * 45) * np.sin(Y * 45)) > .86)] = gold
+    a[bd & (np.sin(X * 200) * np.sin(Y * 200) > .25)] = red * 1.3
+    a[bd & (np.abs(np.sin(X * 100) * np.sin(Y * 100)) > .86)] = gold
     for e in (.75, .935):
         a[np.abs(b - e) < .007] = gold
     wear = fb(S, 70, 77)[..., None]

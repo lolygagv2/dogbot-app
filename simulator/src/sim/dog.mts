@@ -226,7 +226,7 @@ export class Dog {
       case 'door': { const d = s.world.layout.points.door; if (d) { yield* this.go(d.x, d.z); yield* this.face(d.yaw); this.state = 'waiting'; yield* this.sit(R.range(3, 6)); } break; }
       case 'drink': { const b = s.world.layout.points.bowls; if (b) { yield* this.go(b.x, b.z); yield* this.face(b.yaw); this.posture = 'eat'; this.state = 'eating'; this.mouth = 0.3; yield 2.2; this.mouth = 0; this.posture = 'stand'; yield 0.4; } break; }
       case 'pace': { for (let i = 0; i < 3; i++) { const q = s.randomSpot(this, 4); this.state = 'walking'; yield* this.go(q.x, q.z, this.body.walk); } break; }
-      case 'stalk': this.do(this.limited(this.menace(() => s.robot, 2.6), R.range(6, 12)), true); return;
+      case 'stalk': yield* this.limited(this.menace(() => s.robot, 2.6), R.range(6, 12)); break;
       case 'lurk': this.posture = 'stalk'; this.gaze = 'robot'; this.snarl = 0.7; this.state = 'growling'; this.bark(true); yield 3; this.snarl = 0; break;
     }
     yield R.range(0.3, 1.4);

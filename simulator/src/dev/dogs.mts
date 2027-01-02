@@ -17,6 +17,7 @@ s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.0
 const sun = new THREE.DirectionalLight(dark ? 0x9fb8ff : 0xfff0dc, dark ? 1.2 : 2.6); sun.position.set(1.5, 2.2, 1.6); sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 }); s.add(sun);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshLambertMaterial({ color: dark ? 0x333338 : 0xa08a70 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor, new THREE.AmbientLight(0xffffff, dark ? 0.3 : 1.2));
+if (q.get('nofloor')) floor.visible = false;
 const names = (q.get('d') ?? 'elsa').split(',');
 const posts = (q.get('post') ?? 'stand').split(',') as Posture[];
 const big = LOOKS[names[0]].kind === 'dobe';

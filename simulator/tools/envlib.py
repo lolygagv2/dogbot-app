@@ -185,11 +185,11 @@ def wall(x0, y0, x1, y1, t, h, mats, openings=(), skirt=None, casing=None, z0=0.
         for a, b, lo, hi, kind in ops:
             if kind != 'door':
                 continue
-            for e in (a - cw / 2, b + cw / 2):
+            for e in (a - cw / 2 + .004, b + cw / 2 - .004):
                 px, py = x0 + dx * e, y0 + dy * e
                 box_uv(box('casing', (px, py, hi / 2), ((cw, t + cd * 2) if abs(dx) > .5 else (t + cd * 2, cw)) + (hi,), cm, .004, 1))
             px, py = x0 + dx * (a + b) / 2, y0 + dy * (a + b) / 2
-            box_uv(box('casing', (px, py, hi + cw / 2), ((b - a + cw * 2, t + cd * 2) if abs(dx) > .5 else (t + cd * 2, b - a + cw * 2)) + (cw,), cm, .004, 1))
+            box_uv(box('casing', (px, py, hi + cw / 2 - .004), ((b - a + cw * 2, t + cd * 2) if abs(dx) > .5 else (t + cd * 2, b - a + cw * 2)) + (cw,), cm, .004, 1))
     return parts
 
 
@@ -292,6 +292,49 @@ def img_np(im):
     a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
     im.pixels.foreach_get(a)
     return a.reshape(im.size[1], im.size[0], 4)
+
+
+def denoise(a):
+    """Intel OIDN through the compositor, on raw float data."""
+    h, w, _ = a.shape
+    src = bpy.data.images.new('dn', w, h, alpha=False, float_buffer=True)
+    src.colorspace_settings.name = 'Non-Color'
+    px = np.ones((h, w, 4), np.float32); px[..., :3] = a
+    src.pixels.foreach_set(px.ravel())
+    src.update()
+    sc = bpy.data.scenes.new('dn'); sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
+    cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam
+    sc.view_settings.view_transform = 'Raw' if 'Raw' in [i.identifier for i in sc.view_settings.bl_rna.properties['view_transform'].enum_items] else 'Standard'
+    sc.use_nodes = True; nt = sc.node_tree; nt.nodes.clear()
+    i, d, o = nt.nodes.new('CompositorNodeImage'), nt.nodes.new('CompositorNodeDenoise'), nt.nodes.new('CompositorNodeComposite')
+    i.image = src; d.use_hdr = True; d.prefilter = 'NONE'
+    nt.links.new(i.outputs[0], d.inputs[0]); nt.links.new(d.outputs[0], o.inputs[0])
+    f = CACHE + '/dn.exr'; sc.render.filepath = f; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '32'; sc.render.image_settings.color_mode = 'RGB'
+    bpy.ops.render.render(write_still=True, scene=sc.name)
+    r = bpy.data.images.load(f); r.colorspace_settings.name = 'Non-Color'
+    out = img_np(r)[..., :3].copy()
+    bpy.data.images.remove(r); bpy.data.images.remove(src); bpy.data.scenes.remove(sc)
+    return np.maximum(out, 0)
+
+
+def heal(a, eps=.0022, steps=10):
+    """Texels buried inside touching geometry bake to black and would bleed into
+    visible edges; refill them from their lit neighbours."""
+    a = a.copy()
+    bad = a.sum(2) < eps
+    for _ in range(steps):
+        ok = (~bad).astype(np.float32)
+        num, den = np.zeros_like(a), np.zeros(a.shape[:2], np.float32)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy:
+                    w = np.roll(ok, (dy, dx), (0, 1))
+                    num += np.roll(a, (dy, dx), (0, 1)) * w[..., None]
+                    den += w
+        fill = bad & (den > 0)
+        a[fill] = num[fill] / den[fill][:, None]
+        bad &= ~fill
+    return a
 
 
 def set_lights(group):
@@ -421,6 +464,7 @@ def bake_all(out, res, groups, samples=256, vsamples=192, probe_rect=None, probe
             bpy.ops.object.bake(type='DIFFUSE', pass_filter=pf)
             PR[..., g] = img_np(pim)[..., :3].mean(2) * sc
         print('group', g, 'max', round(float(L[..., g].max()), 2), 'mean', round(float(L[..., g].mean()), 3), round(time.time() - t, 1), 's')
+    t = time.time(); raw = float(L.std()); L = heal(L); L = denoise(np.minimum(L, 1.6)); print('group denoise', round(raw, 4), '->', round(float(L.std()), 4), round(time.time() - t, 1), 's')
     np.save(out + '_lm.npy', L)
     if probe_rect:
         np.save(out + '_probe.npy', PR)

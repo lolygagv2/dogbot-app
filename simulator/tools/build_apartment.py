@@ -7,7 +7,7 @@ reset()
 random.seed(4)
 H = 2.7
 FLOOR = texmat('floor_oak', 'oak_floor', 2.0, normal=.7)
-WALL = mat('wall_paint', (.80, .77, .72), .88)
+WALL = mat('wall_paint', (.83, .785, .715), .88)
 ACC = mat('wall_accent', (.245, .275, .245), .88)
 CEIL = mat('ceiling', (.86, .85, .83), .92)
 TRIM = mat('trim', (.84, .82, .79), .45)
@@ -23,7 +23,7 @@ WOOL = texmat('wool_grey', 'wool_grey', .5)
 RUG = texmat('rug_modern', 'rug_modern', 1)
 LEA = texmat('leather', 'leather', .6)
 BRASS = mat('brass', (.58, .41, .18), .28, 1)
-STEEL = mat('steel', (.56, .56, .56), .26, 1)
+STEEL = mat('steel', (.50, .50, .49), .36, .55)
 BLK = mat('black_metal', (.02, .02, .02), .45, .6)
 CABS = mat('cab_sage', (.20, .235, .205), .55)
 CABW = mat('cab_ivory', (.72, .69, .63), .5)
@@ -38,7 +38,7 @@ BOOK = texmat('books_modern', 'books_modern', 1, rough=.7, normal=0)
 
 # ---- floor and ceiling
 f = plane('floor', (6.3, 4.2, 0), 12.6, 8.4, FLOOR); box_uv(f)
-c = plane('ceiling', (6.3, 4.2, H), 12.6, 8.4, CEIL, rot=(math.pi, 0, 0)); box_uv(c)
+c = box('ceiling', (6.3, 4.2, H + .06), (13.1, 8.9, .12), CEIL); box_uv(c); box_uv(box('slab', (6.3, 4.2, -.08), (13.1, 8.9, .12), CEIL))
 SK = (TRIM, .095, .014); CA = (TRIM, .075, .012)
 WIN = 'window'
 wall(0, 0, 12.6, 0, .2, H, WALL, [(.55, 5.75, .07, 2.46, WIN), (6.45, 8.25, .07, 2.46, WIN), (9.3, 12.0, .55, 2.35, WIN)], SK)
@@ -189,7 +189,7 @@ def dogbed(x, y, r, m, m2):
         prof.append((r - .075 + .075 * math.cos(a), .078 + .072 * math.sin(a)))
     o = lathe('bedrim', (x, y, 0), prof + [prof[0]], m, n)
     o.data.transform(Matrix.Scale(1, 4))
-    lathe('bedcush', (x, y, 0), [(r - .07, .03), (r - .10, .062), (r * .5, .078), (.001, .080)], m2, n)
+    lathe('bedcush', (x, y, 0), [(r - .05, .05), (r - .10, .098), (r * .5, .118), (.001, .120)], m2, n)
     LAYOUT['colliders'].append(dict(x=x, z=-y, hx=r * .72, hz=r * .72, rot=0, y0=0, y1=.14, tag='dogbed'))
 
 
@@ -256,7 +256,7 @@ def chair(x, y, rot, seat=LEA):
         a, b = i * 4, i * 4 + 4
         fa += [(a, b, b + 1, a + 1), (a + 2, a + 3, b + 3, b + 2), (a + 1, b + 1, b + 3, a + 3), (a, a + 2, b + 2, b)]
     fa += [(0, 1, 3, 2), (n * 4 - 4, n * 4 - 2, n * 4 - 1, n * 4 - 3)]
-    parts.append(obj('cback', v, fa, OAK, smooth=True))
+    cb = obj('cback', v, fa, OAK, smooth=True); fix_normals(cb); parts.append(cb)
     bpy.context.view_layer.update()
     for o in parts:
         o.matrix_world = T @ R @ o.matrix_world
