@@ -2,8 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wimz_app/l10n/l10n.dart';
+import 'package:wimz_app/presentation/screens/auth/login_screen.dart';
 import 'package:wimz_app/presentation/screens/simulator/simulator_screen.dart';
 
 void main() {
@@ -29,6 +33,39 @@ void main() {
         expect((retry, back), (1, 1));
       });
     }
+  }
+
+  for (final locale in const [Locale('en'), Locale('ko')]) {
+    testWidgets('signed-out login screen opens the 3D demo in $locale',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(initialLocation: '/login', routes: [
+        GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+        GoRoute(
+            path: SimulatorScreen.path,
+            builder: (_, __) => const Text('SIMULATOR')),
+      ]);
+      await tester.pumpWidget(ProviderScope(
+          child: MaterialApp.router(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      )));
+      await tester.pump(const Duration(milliseconds: 500));
+      final button = find.text(lookupAppLocalizations(locale).loginTry3dDemo);
+      await tester.ensureVisible(button);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('SIMULATOR'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 
   test('every built file is bundled and every bundled folder exists', () {

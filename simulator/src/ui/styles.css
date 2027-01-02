@@ -77,7 +77,7 @@ canvas.view { position:absolute; inset:0; width:100%; height:100%; touch-action:
   .play canvas.view { bottom:auto; height:calc(100% - var(--sb) - 292px); } .play { background:var(--ink); } .play .ff, .play .end { bottom:0; }
   .mid { position:absolute; top:52px; left:0; right:0; margin:auto; max-width:calc(100vw - 32px); } .top { grid-template-columns:1fr 1fr; }
   .left2 { top:auto; bottom:calc(var(--sb) + 302px); } .rail { top:auto; bottom:calc(var(--sb) + 302px); } .modes { top:auto; bottom:calc(var(--sb) + 354px); } .act { bottom:calc(var(--sb) + 196px); gap:20px; } .low { bottom:calc(var(--sb) + 356px); max-width:calc(100vw - 28px); } .stick,.pad,.act .c,.pad button { background:var(--s2); } .stick,.pad { background:var(--s1); } .pad { background:none; } .stick { left:calc(50vw - 168px); } .pad { right:calc(50vw - 168px); }
-  .modeb { max-width:calc(100vw - 226px); font-size:13px; padding:0 10px 0 9px; } .modeb > span { overflow:hidden; text-overflow:ellipsis; }
+  .modeb { max-width:calc(100vw - 226px); font-size:13px; padding:0 10px 0 9px; } .modeb > span:last-child { overflow:hidden; text-overflow:ellipsis; }
   .menu .g, .rep .cols { grid-template-columns:1fr; gap:4px; } .seg button { padding:0 8px; } .sheet { align-items:flex-end; } .panel { width:100%; } .end h2 { font-size:34px; } 
 }
 @media (orientation:landscape) and (max-width:960px) { .mid { max-width:47vw; } }
@@ -87,4 +87,4 @@ canvas.view { position:absolute; inset:0; width:100%; height:100%; touch-action:
 @media (orientation:landscape) and (max-height:430px) { .panel { padding:16px 20px; } .dogr { margin-bottom:10px; } }
 @media (min-width:1000px) and (min-height:600px) { .stick,.pad { bottom:34px; } .stick { left:38px; } .pad { right:38px; } .act { bottom:30px; } .low { bottom:132px; } }
 @media (prefers-reduced-motion:reduce) { .card .bg, .card .fx, .load .bg { animation:none; } .card.m .fx { opacity:0; } }
-@media (orientation:portrait) and (max-width:374px) { .modeb { padding:0 11px; } .modeb > span { display:none; } .stick { left:6px; transform:scale(.92); transform-origin:0 100%; } .pad { right:6px; transform:scale(.92); transform-origin:100% 100%; } .act { gap:8px; } .simtag { font-size:11px; } .seg button { padding:0 6px; font-size:13px; } }
+@media (orientation:portrait) and (max-width:374px) { .modeb { padding:0 11px; } .modeb > span:last-child { display:none; } .stick { left:6px; transform:scale(.92); transform-origin:0 100%; } .pad { right:6px; transform:scale(.92); transform-origin:100% 100%; } .act { gap:8px; } .simtag { font-size:11px; } .seg button { padding:0 6px; font-size:13px; } }
